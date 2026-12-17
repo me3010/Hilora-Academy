@@ -1,0 +1,2668 @@
+openapi: 3.1.0
+info:
+  title: Hilora Academy Backend API
+  version: 1.0.0
+  description: 'API contract for HM Academy. Base path: /api/v1. Authenticated endpoints use Bearer access tokens.
+    Email notifications are dispatched through the email queue; the application does not create or persist in-app
+    notification records. LiveKit attendance is driven by signed provider webhooks.'
+servers:
+- url: http://localhost:5000/api/v1
+  description: Local development
+- url: https://{host}/api/v1
+  description: Production
+  variables:
+    host:
+      default: api.example.com
+tags:
+- name: System
+- name: Authentication
+- name: Users
+- name: Chat
+- name: Moderation
+- name: Academic
+- name: Scheduling
+- name: LiveKit
+- name: AI Moderation
+- name: Subscriptions
+paths:
+  /health:
+    get:
+      tags:
+      - System
+      summary: Health check
+      description: Public liveness endpoint. Returns status and server timestamp.
+      operationId: getHealthCheck
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: Login
+      description: Validates email and password, then creates an authenticated session and returns access/session
+        credentials. Rate limited.
+      operationId: postLogin
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+  /auth/googlelogin:
+    post:
+      tags:
+      - Authentication
+      summary: Google login
+      description: Verifies a Google identity token and creates or resolves the user session. Rate limited.
+      operationId: postGoogleLogin
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginRequest'
+  /auth/register/send-otp:
+    post:
+      tags:
+      - Authentication
+      summary: Send registration OTP
+      description: Validates registration details and emails a one-time code. Registration data is held temporarily
+        in Redis until verification.
+      operationId: postSendRegistrationOtp
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+  /auth/register/verify-otp:
+    post:
+      tags:
+      - Authentication
+      summary: Verify registration OTP
+      description: Consumes the OTP and creates the pending-approval user account. OTP can be used once.
+      operationId: postVerifyRegistrationOtp
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+  /auth/forgotpassword/send-otp:
+    post:
+      tags:
+      - Authentication
+      summary: Send password reset OTP
+      description: Emails a password reset OTP for the account.
+      operationId: postSendPasswordResetOtp
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+  /auth/forgotpassword/verify-otp:
+    post:
+      tags:
+      - Authentication
+      summary: Verify reset OTP
+      description: Verifies the reset OTP and updates the password.
+      operationId: postVerifyResetOtp
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+  /auth/logout:
+    post:
+      tags:
+      - Authentication
+      summary: Logout
+      description: Revokes the current session.
+      operationId: postLogout
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: refreshToken
+        in: cookie
+        required: true
+        schema:
+          type: string
+        description: HTTP-only refresh token cookie set by the authentication endpoints.
+  /auth/logout-all:
+    post:
+      tags:
+      - Authentication
+      summary: Logout all sessions
+      description: Revokes all active sessions belonging to the authenticated user.
+      operationId: postLogoutAllSessions
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+  /auth/refresh:
+    post:
+      tags:
+      - Authentication
+      summary: Refresh session
+      description: Rotates the refresh credential and returns fresh authentication credentials. Uses the configured
+        refresh-token transport.
+      operationId: postRefreshSession
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      parameters:
+      - name: refreshToken
+        in: cookie
+        required: true
+        schema:
+          type: string
+        description: HTTP-only refresh token cookie set by the authentication endpoints.
+  /auth/sessions:
+    get:
+      tags:
+      - Authentication
+      summary: List active sessions
+      description: Lists active sessions for the authenticated user.
+      operationId: getListActiveSessions
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+  /auth/sessions/{sessionId}:
+    delete:
+      tags:
+      - Authentication
+      summary: Delete session
+      description: Revokes one session belonging to the authenticated user.
+      operationId: deleteDeleteSession
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: sessionId identifier.
+  /users/me:
+    get:
+      tags:
+      - Users
+      summary: Get current user
+      description: Returns the authenticated user profile.
+      operationId: getGetCurrentUser
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+    patch:
+      tags:
+      - Users
+      summary: Update current user
+      description: Updates allowed profile fields. Avatar upload is multipart/form-data.
+      operationId: patchUpdateCurrentUser
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdate'
+  /users/my-children:
+    get:
+      tags:
+      - Users
+      summary: List my children
+      description: Parent-only endpoint. Returns linked child accounts.
+      operationId: getListMyChildren
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+  /users:
+    get:
+      tags:
+      - Users
+      summary: List users
+      description: Admin and supervisor user listing with validated filters and cursor pagination.
+      operationId: getListUsers
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+  /users/add:
+    post:
+      tags:
+      - Users
+      summary: Create user as admin
+      description: Admin creates an account. Avatar is optional multipart upload.
+      operationId: postCreateUserAsAdmin
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+  /users/{id}:
+    get:
+      tags:
+      - Users
+      summary: Get user
+      description: Admin and supervisor retrieve a user by ID.
+      operationId: getGetUser
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+    patch:
+      tags:
+      - Users
+      summary: Update user as admin
+      description: Admin updates account and role-specific profile data. Avatar upload is optional.
+      operationId: patchUpdateUserAsAdmin
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+  /users/{id}/approve:
+    post:
+      tags:
+      - Users
+      summary: Approve user
+      description: Admin approves a pending account and triggers an email.
+      operationId: postApproveUser
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+  /users/{id}/unban:
+    post:
+      tags:
+      - Users
+      summary: Unban user
+      description: Admin restores a banned user and triggers an email.
+      operationId: postUnbanUser
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnbanRequest'
+  /chats/conversations:
+    get:
+      tags:
+      - Chat
+      summary: List conversations
+      description: Lists conversations in which the current user is a participant.
+      operationId: getListConversations
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+  /chats/conversations/system/sync:
+    post:
+      tags:
+      - Chat
+      summary: Synchronize staff groups
+      description: Admin synchronizes the system-managed supervisor/admin and teacher/admin conversations.
+      operationId: postSynchronizeStaffGroups
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+  /chats/conversations/{id}/participants:
+    post:
+      tags:
+      - Chat
+      summary: Add conversation participant
+      description: Admin adds an active account to a conversation.
+      operationId: postAddConversationParticipant
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddParticipantRequest'
+  /chats/conversations/{id}/messages:
+    get:
+      tags:
+      - Chat
+      summary: List conversation messages
+      description: Returns paginated messages for a conversation the user belongs to. Admin may review conversations.
+      operationId: getListConversationMessages
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+    post:
+      tags:
+      - Chat
+      summary: Send or edit message
+      description: Sends a text or approved voice message. External contact details are blocked. Recipients receive
+        email notifications; no in-app notification records are created.
+      operationId: postSendOrEditMessage
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+  /chats/conversations/{id}/seen:
+    post:
+      tags:
+      - Chat
+      summary: Mark messages seen
+      description: Marks supplied messages as read by the authenticated participant.
+      operationId: postMarkMessagesSeen
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkSeenRequest'
+  /chats/conversations/{id}/messages/{messageId}:
+    delete:
+      tags:
+      - Chat
+      summary: Delete message
+      description: Deletes a message for the current user or everyone according to the validated delete scope.
+      operationId: deleteDeleteMessage
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: messageId identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteMessageRequest'
+  /chats/moderation/incidents:
+    get:
+      tags:
+      - Moderation
+      summary: List moderation incidents
+      description: Admin and supervisor review of moderation incidents.
+      operationId: getListModerationIncidents
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+  /chats/moderation/incidents/{id}/review:
+    patch:
+      tags:
+      - Moderation
+      summary: Review moderation incident
+      description: Admin marks an incident as reviewed or unreviewed.
+      operationId: patchReviewModerationIncident
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewIncidentRequest'
+  /chats/moderation/unban/{userId}:
+    post:
+      tags:
+      - Moderation
+      summary: Lift account ban
+      description: Admin lifts an account ban and emails the affected user.
+      operationId: postLiftAccountBan
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: userId identifier.
+  /academicEngagement/courses:
+    get:
+      tags:
+      - Academic
+      summary: List courses
+      description: Lists active courses for ordinary users and supports admin filters.
+      operationId: getListCourses
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Academic
+      summary: Create course
+      description: Admin or supervisor creates a course.
+      operationId: postCreateCourse
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseRequest'
+  /academicEngagement/courses/{id}:
+    patch:
+      tags:
+      - Academic
+      summary: Update course
+      description: Admin or supervisor updates a course.
+      operationId: patchUpdateCourse
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseUpdateRequest'
+  /academicEngagement/materials:
+    get:
+      tags:
+      - Academic
+      summary: List materials
+      description: Lists learning materials filtered by course, country, curriculum and user eligibility.
+      operationId: getListMaterials
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Academic
+      summary: Create material
+      description: Admin, supervisor or teacher uploads learning material. Production requires multipart/form-data.
+      operationId: postCreateMaterial
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaterialRequest'
+  /academicEngagement/materials/{id}:
+    patch:
+      tags:
+      - Academic
+      summary: Update material
+      description: Admin, supervisor or teacher updates material metadata/files.
+      operationId: patchUpdateMaterial
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MaterialUpdateRequest'
+  /academicEngagement/evaluations:
+    get:
+      tags:
+      - Academic
+      summary: List evaluations
+      description: Lists evaluations visible to the authenticated user.
+      operationId: getListEvaluations
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Academic
+      summary: Create evaluation
+      description: Creates a validated student/teacher evaluation and queues an email to the target user.
+      operationId: postCreateEvaluation
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluationRequest'
+  /academicEngagement/favorites:
+    get:
+      tags:
+      - Academic
+      summary: List favorites
+      description: Lists the authenticated user favorites.
+      operationId: getListFavorites
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+  /academicEngagement/favorites/toggle:
+    post:
+      tags:
+      - Academic
+      summary: Toggle favorite
+      description: Adds or removes a favorite for the authenticated user.
+      operationId: postToggleFavorite
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FavoriteRequest'
+  /scheduleAttendance/groups:
+    get:
+      tags:
+      - Scheduling
+      summary: List groups
+      description: Lists groups visible to the authenticated role with filters and cursor pagination.
+      operationId: getListGroups
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Scheduling
+      summary: Create or update group
+      description: Admin creates or updates a group, assigns teacher/students/parents and recurring schedule.
+      operationId: postCreateOrUpdateGroup
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+  /scheduleAttendance/sessions:
+    get:
+      tags:
+      - Scheduling
+      summary: List class sessions
+      description: Lists class sessions visible to the authenticated role.
+      operationId: getListClassSessions
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Scheduling
+      summary: Create class session
+      description: Admin creates a class session and schedules email reminders and attendance monitoring jobs.
+      operationId: postCreateClassSession
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionRequest'
+  /scheduleAttendance/sessions/{id}:
+    delete:
+      tags:
+      - Scheduling
+      summary: Delete class session
+      description: Admin deletes a session and processes applicable credit refunds.
+      operationId: deleteDeleteClassSession
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+  /scheduleAttendance/sessions/{id}/start:
+    post:
+      tags:
+      - Scheduling
+      summary: Start class session
+      description: Admin or assigned teacher provisions a real LiveKit room and starts the session timer.
+      operationId: postStartClassSession
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+  /scheduleAttendance/sessions/{id}/join:
+    post:
+      tags:
+      - Scheduling
+      summary: Join class session
+      description: Assigned participant receives a real LiveKit join token. Attendance is recorded only by the signed
+        participant_joined webhook.
+      operationId: postJoinClassSession
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+  /scheduleAttendance/sessions/{id}/leave:
+    post:
+      tags:
+      - Scheduling
+      summary: Leave class session
+      description: Confirms authorization and instructs the client to disconnect. Actual leave time is recorded
+        by the signed participant_left webhook.
+      operationId: postLeaveClassSession
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: id identifier.
+  /scheduleAttendance/attendance:
+    post:
+      tags:
+      - Scheduling
+      summary: Create or update attendance
+      description: Admin or supervisor records attendance manually. Automated attendance comes from LiveKit events
+        and finalization workers.
+      operationId: postCreateOrUpdateAttendance
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceRequest'
+  /scheduleAttendance/attendance/monitor/run:
+    post:
+      tags:
+      - Scheduling
+      summary: Run attendance monitor
+      description: Admin or supervisor triggers the attendance monitor with timezone and monthly absence limit.
+      operationId: postRunAttendanceMonitor
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendanceMonitorRequest'
+  /livekit/webhook:
+    post:
+      tags:
+      - LiveKit
+      summary: Receive LiveKit webhook
+      description: Verifies the signed LiveKit webhook authorization and raw request body hash. Configure this URL
+        in the LiveKit project.
+      operationId: postReceiveLivekitWebhook
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      requestBody:
+        required: true
+        content:
+          application/webhook+json:
+            schema:
+              $ref: '#/components/schemas/WebhookEvent'
+      security:
+      - liveKitWebhookAuth: []
+  /livekit/rooms/{sessionId}/provision:
+    post:
+      tags:
+      - LiveKit
+      summary: Provision LiveKit room
+      description: Admin or supervisor creates or verifies the real LiveKit room. This does not mark the session
+        started.
+      operationId: postProvisionLivekitRoom
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: sessionId identifier.
+  /livekit/sessions/{sessionId}/token:
+    post:
+      tags:
+      - LiveKit
+      summary: Issue LiveKit participant token
+      description: Issues a signed participant token only to an assigned, active, non-banned participant.
+      operationId: postIssueLivekitParticipantToken
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: sessionId identifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveKitTokenRequest'
+  /ai/bind:
+    post:
+      tags:
+      - AI Moderation
+      summary: Enable AI monitoring
+      description: Admin or supervisor enables audio STT and/or camera OCR monitoring for a class session.
+      operationId: postEnableAiMonitoring
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiBindRequest'
+  /ai/analyze:
+    post:
+      tags:
+      - AI Moderation
+      summary: Analyze session media
+      description: Admin or supervisor submits a transcript, extracted text, audio base64 or image base64. Raw media
+        uses the configured OpenAI-compatible transcription/vision endpoints. LiveKit track_published metadata alone
+        is not raw media.
+      operationId: postAnalyzeSessionMedia
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiAnalyzeRequest'
+  /subscriptions/balance:
+    get:
+      tags:
+      - Subscriptions
+      summary: Get subscription balance
+      description: Student, parent or admin retrieves the relevant student subscription balance.
+      operationId: getGetSubscriptionBalance
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+  /subscriptions/renew:
+    post:
+      tags:
+      - Subscriptions
+      summary: Renew student subscription
+      description: Admin manually renews a student subscription and writes an idempotent credit ledger entry. This
+        endpoint does not capture payment.
+      operationId: postRenewStudentSubscription
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenewSubscriptionRequest'
+  /subscriptions/credits/adjust:
+    post:
+      tags:
+      - Subscriptions
+      summary: Adjust student credits
+      description: Admin grants, deducts, refunds or adjusts credits with an idempotent ledger entry.
+      operationId: postAdjustStudentCredits
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustCreditsRequest'
+  /subscriptions/sessions/renew:
+    post:
+      tags:
+      - Subscriptions
+      summary: Extend class session
+      description: Admin adjusts a class session duration and reschedules finalization.
+      operationId: postExtendClassSession
+      responses:
+        '200':
+          description: Request completed successfully.
+        '201':
+          description: Resource created successfully.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Rate limit exceeded.
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenewSessionRequest'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    liveKitWebhookAuth:
+      type: http
+      scheme: bearer
+      description: LiveKit-signed webhook JWT. The backend verifies the body hash against the raw request body.
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+      additionalProperties: false
+    GoogleLoginRequest:
+      type: object
+      required:
+      - idToken
+      properties:
+        idToken:
+          type: string
+      additionalProperties: false
+    RegisterRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+      additionalProperties: false
+    OtpRequest:
+      type: object
+      required:
+      - email
+      - otp
+      properties:
+        email:
+          type: string
+          format: email
+        otp:
+          type: string
+          minLength: 6
+          maxLength: 6
+      additionalProperties: false
+    EmailRequest:
+      type: object
+      required:
+      - email
+      properties:
+        email:
+          type: string
+          format: email
+      additionalProperties: false
+    ResetPasswordRequest:
+      type: object
+      required:
+      - email
+      - otp
+      - newPassword
+      properties:
+        email:
+          type: string
+          format: email
+        otp:
+          type: string
+        newPassword:
+          type: string
+          format: password
+      additionalProperties: false
+    RefreshRequest:
+      type: object
+      description: Provide the refresh credential using the transport configured by the auth controller.
+      additionalProperties: true
+    UserProfileUpdate:
+      type: object
+      description: Multipart form fields accepted by the profile update controller; avatar is an optional file.
+      additionalProperties: true
+    CreateUserRequest:
+      type: object
+      description: Fields validated by createUserSchema. Avatar may be uploaded as a multipart file.
+      additionalProperties: true
+    UserUpdateRequest:
+      type: object
+      description: Allowed fields validated by updateUserSchema.
+      additionalProperties: true
+    UnbanRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      additionalProperties: false
+    AddParticipantRequest:
+      type: object
+      required:
+      - userId
+      properties:
+        userId:
+          type: string
+        role:
+          type: string
+      additionalProperties: false
+    SendMessageRequest:
+      type: object
+      properties:
+        messageId:
+          type: string
+        body:
+          type: string
+          maxLength: 3000
+        messageType:
+          type: string
+          enum:
+          - text
+          - audio
+        voiceRecord:
+          type: object
+        voiceTranscript:
+          type: string
+          maxLength: 10000
+        voiceDurationSec:
+          type: number
+          minimum: 0
+          maximum: 3600
+      additionalProperties: false
+    MarkSeenRequest:
+      type: object
+      required:
+      - messageIds
+      properties:
+        messageIds:
+          type: array
+          maxItems: 100
+          items:
+            type: string
+      additionalProperties: false
+    DeleteMessageRequest:
+      type: object
+      description: Validated delete scope and optional fields from deleteMessageSchema.
+      additionalProperties: true
+    ReviewIncidentRequest:
+      type: object
+      required:
+      - reviewedByAdmin
+      properties:
+        reviewedByAdmin:
+          type: boolean
+      additionalProperties: false
+    CourseRequest:
+      type: object
+      required:
+      - title
+      - type
+      properties:
+        title:
+          type: string
+        type:
+          type: string
+        categories:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+        isActive:
+          type: boolean
+      additionalProperties: false
+    CourseUpdateRequest:
+      type: object
+      description: Partial course fields validated by updateCourseSchema.
+      additionalProperties: true
+    MaterialRequest:
+      type: object
+      description: Multipart fields validated by createMaterialSchema. Upload one or more files using the file field,
+        plus courseId, title and applicable curriculum/country metadata.
+      additionalProperties: true
+    MaterialUpdateRequest:
+      type: object
+      description: Multipart fields validated by updateMaterialSchema.
+      additionalProperties: true
+    EvaluationRequest:
+      type: object
+      description: Fields validated by createEvaluationSchema, including targetUserId and evaluation content/type.
+      additionalProperties: true
+    FavoriteRequest:
+      type: object
+      description: Fields validated by upsertFavoriteSchema, including targetUserId and favoriteType.
+      additionalProperties: true
+    GroupRequest:
+      type: object
+      required:
+      - name
+      - groupType
+      - courseId
+      - teacherId
+      properties:
+        name:
+          type: string
+        groupType:
+          type: string
+          enum:
+          - private
+          - group
+        courseId:
+          type: string
+        teacherId:
+          type: string
+        studentIds:
+          type: array
+          items:
+            type: string
+        parentIds:
+          type: array
+          items:
+            type: string
+        recurringSchedule:
+          type: array
+          items:
+            type: object
+      additionalProperties: true
+    SessionRequest:
+      type: object
+      required:
+      - classType
+      - courseId
+      - teacherId
+      - startAt
+      properties:
+        classType:
+          type: string
+          enum:
+          - private
+          - group
+          - trial
+          - makeup
+        courseId:
+          type: string
+        groupId:
+          type: string
+          nullable: true
+        teacherId:
+          type: string
+        studentIds:
+          type: array
+          items:
+            type: string
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          minimum: 15
+          maximum: 360
+        isMakeup:
+          type: boolean
+      additionalProperties: true
+    AttendanceRequest:
+      type: object
+      required:
+      - classId
+      - studentId
+      properties:
+        classId:
+          type: string
+        studentId:
+          type: string
+        attendanceSource:
+          type: string
+        status:
+          type: string
+        studentConfirmed:
+          type: boolean
+        teacherConfirmed:
+          type: boolean
+        editReason:
+          type: string
+      additionalProperties: false
+    AttendanceMonitorRequest:
+      type: object
+      properties:
+        timezone:
+          type: string
+          default: Africa/Cairo
+        monthlyAbsenceLimit:
+          type: integer
+          minimum: 0
+          maximum: 31
+          default: 2
+      additionalProperties: false
+    WebhookEvent:
+      type: object
+      description: LiveKit webhook JSON event. Signature is carried in the Authorization header.
+      additionalProperties: true
+    LiveKitTokenRequest:
+      type: object
+      properties:
+        ttlSeconds:
+          type: integer
+          minimum: 60
+          maximum: 3600
+          default: 3600
+      additionalProperties: false
+    AiBindRequest:
+      type: object
+      required:
+      - classId
+      properties:
+        classId:
+          type: string
+        audioStt:
+          type: boolean
+          default: true
+        cameraOcr:
+          type: boolean
+          default: true
+      additionalProperties: false
+    AiAnalyzeRequest:
+      type: object
+      properties:
+        classId:
+          type: string
+        userId:
+          type: string
+        conversationId:
+          type: string
+        transcript:
+          type: string
+        extractedText:
+          type: string
+        audioBase64:
+          type: string
+          maxLength: 8388608
+        imageBase64:
+          type: string
+          maxLength: 8388608
+        audioMimeType:
+          type: string
+        imageMimeType:
+          type: string
+        trackType:
+          type: string
+        trackSource:
+          type: string
+        autoBanAccount:
+          type: boolean
+          default: true
+      additionalProperties: false
+    RenewSubscriptionRequest:
+      type: object
+      required:
+      - studentId
+      - creditsToAdd
+      properties:
+        studentId:
+          type: string
+        daysToAdd:
+          type: integer
+          minimum: 1
+          maximum: 365
+          default: 30
+        creditsToAdd:
+          type: integer
+          minimum: 1
+          maximum: 500
+        planCode:
+          type: string
+        autoRenew:
+          type: boolean
+        idempotencyKey:
+          type: string
+        reason:
+          type: string
+      additionalProperties: false
+    AdjustCreditsRequest:
+      type: object
+      required:
+      - studentId
+      - creditsDelta
+      properties:
+        studentId:
+          type: string
+        classSessionId:
+          type: string
+          nullable: true
+        entryType:
+          type: string
+          enum:
+          - grant
+          - deduct
+          - refund
+          - adjust
+        creditsDelta:
+          type: integer
+          minimum: -500
+          maximum: 500
+          not:
+            const: 0
+        idempotencyKey:
+          type: string
+        reason:
+          type: string
+      additionalProperties: false
+    RenewSessionRequest:
+      type: object
+      required:
+      - classSessionId
+      properties:
+        classSessionId:
+          type: string
+        extendMinutes:
+          type: integer
+          minimum: -120
+          maximum: 240
+          default: 30
+      additionalProperties: false
+    GenericObject:
+      type: object
+      additionalProperties: true
+    ApiResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        data: {}
+        meta:
+          type: object
+      additionalProperties: true
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        statusCode:
+          type: integer
+      additionalProperties: true
+  responses:
+    BadRequest:
+      description: Invalid request or malformed payload.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Missing, invalid or expired authentication.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Authenticated user lacks permission or account is not approved/active.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Requested resource was not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Resource state conflicts with the requested operation.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ValidationError:
+      description: Joi validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServerError:
+      description: Unexpected server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

@@ -1,0 +1,84 @@
+
+name: HM Academy CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-lint:
+    name: Test and Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check api/index.js
+          find src test -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Run tests
+        run: npm test
+
+      - name: Run Biome
+        run: npx @biomejs/biome ci src server.js api test
+
+      - name: Validate OpenAPI YAML
+        run: |
+          node --input-type=module -e "
+          import YAML from 'yamljs';
+          const spec = YAML.load('./openapi.yaml');
+          if (!spec || !spec.openapi || !spec.paths) {
+            throw new Error('Invalid OpenAPI document');
+          }
+          console.log('OpenAPI document parsed successfully');
+          "
+
+  docker-build:
+    name: Production Docker Build
+    runs-on: ubuntu-latest
+    needs:
+      - test-and-lint
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile.prod
+          push: false
+          tags: hm-academy:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
