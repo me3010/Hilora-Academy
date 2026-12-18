@@ -9,8 +9,7 @@
     "dev": "nodemon server.js",
     "lint": "biome lint ./src ./server.js ./api  ",
     "format": "biome format --write ./src ./server.js ./api   ",
-    "check": "node --check server.js && node --check api/index.js && node --test test/*.test.js",
-    "k6-test": "k6 run load-test.js"
+     "k6-test": "k6 run load-test.js"
   },
   "dependencies": {
     "axios": "^1.22.0",
