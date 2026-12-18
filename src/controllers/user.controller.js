@@ -1,5 +1,5 @@
 import AsyncHandler from 'express-async-handler'
-import { HTTP_STATUS, environment } from '../config/index.js'
+import { environment, HTTP_STATUS } from '../config/index.js'
 import { getCursorPagination } from '../middlewares/pagination.middleware.js'
 import { User } from '../models/index.js'
 import { emailQueue } from '../queues/files.queue.js'

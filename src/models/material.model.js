@@ -1,8 +1,6 @@
 import mongoose from 'mongoose'
-import { MODEL_OPTIONS } from '../config/constants.js'
+import { MODEL_OPTIONS, sanitizeDoc } from '../config/constants.js'
 import { Course, normalizeStringArray } from './course.model.js'
-
-import { sanitizeDoc } from '../config/constants.js'
 
 const materialSchema = new mongoose.Schema(
   {

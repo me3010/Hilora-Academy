@@ -2,13 +2,13 @@ import express from 'express'
 import {
   createGroup,
   createSession,
+  deleteSession,
   joinSession,
+  leaveSession,
   listGroups,
   listSessions,
   startSession,
   triggerAttendanceMonitor,
-  deleteSession,
-  leaveSession,
   upsertAttendanceRecord,
 } from '../controllers/scheduleAttendance.controller.js'
 import { requireActiveAccount } from '../middlewares/approvalGuard.middleware.js'

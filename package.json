@@ -9,8 +9,6 @@
     "dev": "nodemon server.js",
     "lint": "biome lint ./src ./server.js ./api  ",
     "format": "biome format --write ./src ./server.js ./api   ",
-    "test": "node --test test/*.test.js",
-    "test:watch": "node --test --watch test/*.test.js",
     "check": "node --check server.js && node --check api/index.js && node --test test/*.test.js",
     "k6-test": "k6 run load-test.js"
   },

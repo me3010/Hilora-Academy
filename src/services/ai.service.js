@@ -1,8 +1,9 @@
 import mongoose from 'mongoose'
 import { HTTP_STATUS } from '../config/constants.js'
 import { ClassSession } from '../models/index.js'
-import { AppError } from './appError.js'
 import { dispatchAiMediaHook } from './aiProvider.service.js'
+import { AppError } from './appError.js'
+
 import {
   processCameraFrame,
   processLiveAudioTranscript,

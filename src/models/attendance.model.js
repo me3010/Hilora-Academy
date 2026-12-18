@@ -1,7 +1,5 @@
 import mongoose from 'mongoose'
-import { MODEL_OPTIONS } from '../config/constants.js'
-
-import { sanitizeDoc } from '../config/constants.js'
+import { MODEL_OPTIONS, sanitizeDoc } from '../config/constants.js'
 
 const attendanceSchema = new mongoose.Schema(
   {

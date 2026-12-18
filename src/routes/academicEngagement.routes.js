@@ -1,4 +1,6 @@
 import express from 'express'
+import { HTTP_STATUS } from '../config/constants.js'
+
 import {
   createCourse,
   createEvaluation,
@@ -11,7 +13,6 @@ import {
   updateCourse,
   updateMaterial,
 } from '../controllers/academicEngagement.controller.js'
-import { HTTP_STATUS } from '../config/constants.js'
 import { requireActiveAccount } from '../middlewares/approvalGuard.middleware.js'
 import {
   authenticate,

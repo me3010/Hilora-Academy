@@ -1,8 +1,9 @@
 import crypto from 'node:crypto'
 import { HTTP_STATUS } from '../config/constants.js'
 import environment from '../config/environment.js'
-import { createOtpSchema, verifyOtpSchema } from '../validation/auth.schema.js'
 import { AppError } from '../services/appError.js'
+import { createOtpSchema, verifyOtpSchema } from '../validation/auth.schema.js'
+
 import redisClient from './redis.client.js'
 
 const getEncryptionKey = () =>

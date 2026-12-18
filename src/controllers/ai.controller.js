@@ -1,10 +1,10 @@
-import AsyncHandler from 'express-async-handler'
 import { Queue } from 'bullmq'
+import AsyncHandler from 'express-async-handler'
 import { HTTP_STATUS } from '../config/constants.js'
 import environment from '../config/environment.js'
+import { analyzeSessionMedia, bindAiToSession } from '../services/ai.service.js'
 import { ApiResponse } from '../services/apiResponse.service.js'
 import { AppError } from '../services/appError.js'
-import { analyzeSessionMedia, bindAiToSession } from '../services/ai.service.js'
 
 const liveAiMonitorQueue = new Queue('live-ai-monitor', {
   connection: { url: environment.redisUrl },

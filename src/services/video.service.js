@@ -6,8 +6,8 @@ import {
   subscriptionSyncQueue,
 } from '../queues/files.queue.js'
 import { AppError } from './appError.js'
-import logger from './logger.js'
 import { removeLiveKitParticipant } from './livekitRoom.service.js'
+import logger from './logger.js'
 
 export { startSessionTimerAndMonitor } from './session.service.js'
 

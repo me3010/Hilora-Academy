@@ -1,11 +1,12 @@
 import mongoose from 'mongoose'
 import { HTTP_STATUS } from '../config/constants.js'
+import { detectExternalContact } from '../middlewares/moderationGuard.middleware.js'
+
 import { Conversation } from '../models/conversation.model.js'
 import { ModerationIncident } from '../models/moderationIncident.model.js'
 import { User } from '../models/user.model.js'
 import { emailQueue } from '../queues/files.queue.js'
 import { revokeUserSessions } from '../redis/jwt.service.js'
-import { detectExternalContact } from '../middlewares/moderationGuard.middleware.js'
 import { AppError } from './appError.js'
 import logger from './logger.js'
 

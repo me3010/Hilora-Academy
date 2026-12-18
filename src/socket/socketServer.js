@@ -1,6 +1,7 @@
 import { Server } from 'socket.io'
-import redisClient from '../redis/redis.client.js'
 import environment from '../config/environment.js'
+import redisClient from '../redis/redis.client.js'
+
 import logger from '../services/logger.js'
 import { registerChatHandlers } from './chat.handler.js'
 import { socketAuth } from './socketAuth.middleware.js'

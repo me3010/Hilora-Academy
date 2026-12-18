@@ -5,6 +5,7 @@ export {
   detectExternalContact,
   normalizeModerationText,
 } from '../services/moderationRules.js'
+
 import { detectExternalContact } from '../services/moderationRules.js'
 
 export const inspectMessageContent = (req, _res, next) => {

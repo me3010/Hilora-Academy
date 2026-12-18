@@ -1,9 +1,10 @@
 import express from 'express'
 import { HTTP_STATUS } from '../config/constants.js'
+
+import academicEngagementRoutes from './academicEngagement.routes.js'
 import aiRoutes from './ai.routes.js'
 import authRoutes from './auth.routes.js'
 import chatRoutes from './chat.routes.js'
-import academicEngagementRoutes from './academicEngagement.routes.js'
 import livekitRoutes from './livekit.routes.js'
 import scheduleAttendanceRoutes from './scheduleAttendance.routes.js'
 import subscriptionRoutes from './subscription.routes.js'

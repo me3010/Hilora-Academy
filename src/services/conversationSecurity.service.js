@@ -1,9 +1,10 @@
 import mongoose from 'mongoose'
 import { HTTP_STATUS } from '../config/constants.js'
-import { AppError } from './appError.js'
 import { detectExternalContact } from '../middlewares/moderationGuard.middleware.js'
-import { handleModerationViolation } from './moderation.service.js'
+
+import { AppError } from './appError.js'
 import { sendConversationMessage } from './conversation.service.js'
+import { handleModerationViolation } from './moderation.service.js'
 
 const validateVoiceRecord = (voiceRecord, duration) => {
   if (!voiceRecord) return

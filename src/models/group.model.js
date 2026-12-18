@@ -1,7 +1,6 @@
 import crypto from 'node:crypto'
 import mongoose from 'mongoose'
-import { MODEL_OPTIONS } from '../config/constants.js'
-import { sanitizeDoc } from '../config/constants.js'
+import { MODEL_OPTIONS, sanitizeDoc } from '../config/constants.js'
 
 const VALID_DAYS = [
   'sunday',
