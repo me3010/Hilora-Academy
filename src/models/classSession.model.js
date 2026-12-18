@@ -76,6 +76,17 @@ const classSessionSchema = new mongoose.Schema(
       ],
       default: 'none',
     },
+    recordingEgressId: { type: String, trim: true, default: null },
+    recordingStorage: {
+      provider: {
+        type: String,
+        enum: ['s3', 'r2', 'minio', 'none'],
+        default: 'none',
+      },
+      bucket: { type: String, trim: true, default: null },
+      objectKey: { type: String, trim: true, default: null },
+      playbackUrl: { type: String, trim: true, default: null },
+    },
     status: {
       type: String,
       enum: ['scheduled', 'live', 'completed', 'cancelled', 'no_show'],

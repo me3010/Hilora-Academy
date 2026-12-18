@@ -1,5 +1,9 @@
 import express from 'express'
-import { analyzeAi, bindAi } from '../controllers/ai.controller.js'
+import {
+  analyzeAi,
+  bindAi,
+  ingestLiveAiStream,
+} from '../controllers/ai.controller.js'
 import { requireActiveAccount } from '../middlewares/approvalGuard.middleware.js'
 import {
   authenticate,
@@ -30,6 +34,18 @@ router.post(
     return `ai:analyze:${req.body?.classId || 'global'}:${targetUserId}`
   }),
   analyzeAi,
+)
+
+router.post(
+  '/stream/ingest',
+  validate(analyzeAiSchema),
+  withLock((req) => {
+    const actorId =
+      req.currentUser?._id || req.user?._id || req.user?.userId || 'anon'
+    const targetUserId = req.body?.userId || actorId
+    return `ai:stream:${req.body?.classId || 'global'}:${targetUserId}`
+  }),
+  ingestLiveAiStream,
 )
 
 export default router

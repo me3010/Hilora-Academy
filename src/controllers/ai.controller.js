@@ -1,8 +1,14 @@
 import AsyncHandler from 'express-async-handler'
+import { Queue } from 'bullmq'
 import { HTTP_STATUS } from '../config/constants.js'
+import environment from '../config/environment.js'
 import { ApiResponse } from '../services/apiResponse.service.js'
 import { AppError } from '../services/appError.js'
 import { analyzeSessionMedia, bindAiToSession } from '../services/ai.service.js'
+
+const liveAiMonitorQueue = new Queue('live-ai-monitor', {
+  connection: { url: environment.redisUrl },
+})
 
 const resolveUserId = (req) => {
   const id = req.user?._id || req.user?.userId
@@ -93,4 +99,33 @@ export const analyzeAi = AsyncHandler(async (req, res) => {
   return res
     .status(HTTP_STATUS.OK)
     .send(ApiResponse('AI media analysis completed.', result))
+})
+
+export const ingestLiveAiStream = AsyncHandler(async (req, res) => {
+  assertAdminOrSupervisor(req)
+
+  const { classId, userId } = req.body
+
+  if (!classId || !userId) {
+    throw new AppError(
+      'Class session ID and participant user ID are required.',
+      HTTP_STATUS.BAD_REQUEST,
+    )
+  }
+
+  const job = await liveAiMonitorQueue.add('live-chunk', req.body, {
+    attempts: 3,
+    backoff: { type: 'exponential', delay: 2000 },
+    removeOnComplete: 500,
+    removeOnFail: 1000,
+  })
+
+  return res.status(HTTP_STATUS.OK).send(
+    ApiResponse('Live AI stream chunk queued.', {
+      queued: true,
+      jobId: String(job.id),
+      classId: String(classId),
+      userId: String(userId),
+    }),
+  )
 })

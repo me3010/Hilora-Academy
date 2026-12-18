@@ -119,6 +119,17 @@ const environment = {
       '',
   },
 
+  recordingStorage: {
+    provider: process.env.RECORDING_STORAGE_PROVIDER || 's3',
+    bucket: process.env.RECORDING_S3_BUCKET || '',
+    region: process.env.RECORDING_S3_REGION || 'auto',
+    endpoint: process.env.RECORDING_S3_ENDPOINT || '',
+    accessKey: process.env.RECORDING_S3_ACCESS_KEY || '',
+    secretKey: process.env.RECORDING_S3_SECRET_KEY || '',
+    forcePathStyle: process.env.RECORDING_S3_FORCE_PATH_STYLE === 'true',
+    publicBaseUrl: process.env.RECORDING_PUBLIC_BASE_URL || '',
+  },
+
   ai: {
     serviceUrl:
       process.env.AI_SERVICE_URL ||

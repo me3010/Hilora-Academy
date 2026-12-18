@@ -10,6 +10,8 @@ import {
 import {
   createLiveKitParticipantToken,
   provisionLiveKitRoomForSession,
+  startSessionRecordingEgress,
+  stopSessionRecordingEgress,
 } from '../services/livekitRoom.service.js'
 
 const resolveUserId = (req) => String(req.user?._id || req.user?.userId || '')
@@ -120,6 +122,45 @@ export const issueSessionJoinToken = AsyncHandler(async (req, res) => {
     ApiResponse('LiveKit participant token generated.', {
       classId: String(session._id),
       ...tokenData,
+    }),
+  )
+})
+
+export const startSessionRecording = AsyncHandler(async (req, res) => {
+  const session = await ClassSession.findById(req.params.sessionId).exec()
+
+  if (!session) {
+    throw new AppError('Class session not found.', HTTP_STATUS.NOT_FOUND)
+  }
+
+  await startSessionRecordingEgress(session)
+  await session.save()
+
+  return res.status(HTTP_STATUS.OK).send(
+    ApiResponse('Class recording started.', {
+      classId: String(session._id),
+      recordingStatus: session.recordingStatus,
+      recordingEgressId: session.recordingEgressId,
+      recordingStorage: session.recordingStorage,
+    }),
+  )
+})
+
+export const stopSessionRecording = AsyncHandler(async (req, res) => {
+  const session = await ClassSession.findById(req.params.sessionId).exec()
+
+  if (!session) {
+    throw new AppError('Class session not found.', HTTP_STATUS.NOT_FOUND)
+  }
+
+  await stopSessionRecordingEgress(session)
+  await session.save()
+
+  return res.status(HTTP_STATUS.OK).send(
+    ApiResponse('Class recording stop requested.', {
+      classId: String(session._id),
+      recordingStatus: session.recordingStatus,
+      recordingEgressId: session.recordingEgressId,
     }),
   )
 })

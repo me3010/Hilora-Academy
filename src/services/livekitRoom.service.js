@@ -23,6 +23,17 @@ const assertLiveKitConfigured = () => {
   }
 }
 
+const assertRecordingStorageConfigured = () => {
+  const s = environment.recordingStorage
+
+  if (!s?.bucket || !s?.accessKey || !s?.secretKey) {
+    throw new AppError(
+      'Recording S3/R2 storage is not configured.',
+      HTTP_STATUS.SERVICE_UNAVAILABLE,
+    )
+  }
+}
+
 const getHttpUrl = () => {
   const configuredUrl = environment.livekit.url
 
@@ -178,7 +189,7 @@ export const provisionLiveKitRoomForSession = async (classSession) => {
         },
       )
     } catch (createError) {
-       room = await listRoom(roomName).catch(() => null)
+      room = await listRoom(roomName).catch(() => null)
 
       if (!room) {
         throw createError
@@ -196,7 +207,7 @@ export const provisionLiveKitRoomForSession = async (classSession) => {
   classSession.meetingProvider = 'livekit'
   classSession.meetingRoomId = roomName
   classSession.livekitRoomName = roomName
- 
+
   classSession.meetingJoinUrl = null
 
   return classSession
@@ -235,7 +246,7 @@ export const createLiveKitParticipantToken = async ({
     )
   }
 
-   const room = await listRoom(classSession.livekitRoomName)
+  const room = await listRoom(classSession.livekitRoomName)
 
   if (!room) {
     throw new AppError(
@@ -304,4 +315,95 @@ export const removeLiveKitParticipant = async ({ classSession, userId }) => {
       room: classSession.livekitRoomName,
     },
   )
+}
+
+export const startSessionRecordingEgress = async (classSession) => {
+  assertLiveKitConfigured()
+  assertRecordingStorageConfigured()
+
+  if (!classSession?._id || !classSession.livekitRoomName) {
+    throw new AppError(
+      'LiveKit room has not been provisioned.',
+      HTTP_STATUS.CONFLICT,
+    )
+  }
+
+  const s = environment.recordingStorage
+  const objectKey = `recordings/sessions/${classSession._id}/${Date.now()}.mp4`
+
+  const egressResponse = await liveKitRequest(
+    'Egress',
+    'StartRoomCompositeEgress',
+    {
+      room_name: classSession.livekitRoomName,
+      layout: 'grid',
+      file_outputs: [
+        {
+          file_type: 'MP4',
+          filepath: objectKey,
+          s3: {
+            access_key: s.accessKey,
+            secret: s.secretKey,
+            region: s.region,
+            endpoint: s.endpoint || undefined,
+            bucket: s.bucket,
+            force_path_style: s.forcePathStyle,
+          },
+        },
+      ],
+    },
+    {
+      roomRecord: true,
+      roomAdmin: true,
+      room: classSession.livekitRoomName,
+    },
+  )
+
+  const egressId = egressResponse?.egress_id || egressResponse?.egressId
+  if (!egressId) {
+    throw new AppError(
+      'LiveKit Egress did not return an egressId.',
+      HTTP_STATUS.BAD_GATEWAY,
+    )
+  }
+
+  classSession.recordingEgressId = egressId
+  classSession.recordingStatus = 'recording'
+  classSession.recordingStorage = {
+    provider: s.provider,
+    bucket: s.bucket,
+    objectKey,
+    playbackUrl: s.publicBaseUrl
+      ? `${s.publicBaseUrl.replace(/\/+$/, '')}/${objectKey}`
+      : null,
+  }
+
+  return classSession
+}
+
+export const stopSessionRecordingEgress = async (classSession) => {
+  assertLiveKitConfigured()
+
+  if (!classSession?.recordingEgressId) {
+    throw new AppError(
+      'No active recording egress found for this session.',
+      HTTP_STATUS.CONFLICT,
+    )
+  }
+
+  const result = await liveKitRequest(
+    'Egress',
+    'StopEgress',
+    {
+      egress_id: classSession.recordingEgressId,
+    },
+    {
+      roomRecord: true,
+      roomAdmin: true,
+    },
+  )
+
+  classSession.recordingStatus = 'processing'
+
+  return result
 }

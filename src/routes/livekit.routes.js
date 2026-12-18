@@ -4,6 +4,8 @@ import {
   issueSessionJoinToken,
   provisionSessionRoom,
   receiveLiveKitWebhook,
+  startSessionRecording,
+  stopSessionRecording,
 } from '../controllers/livekit.controller.js'
 import { requireActiveAccount } from '../middlewares/approvalGuard.middleware.js'
 import {
@@ -46,6 +48,26 @@ router.post(
   validate(tokenBodySchema, 'body'),
   withLock((req) => `livekit:token:${req.params.sessionId}:${req.user._id}`),
   issueSessionJoinToken,
+)
+
+router.post(
+  '/sessions/:sessionId/recording/start',
+  authenticate,
+  requireActiveAccount,
+  authorize('admin', 'supervisor', 'teacher'),
+  validate(sessionParamSchema, 'params'),
+  withLock((req) => `livekit:recording:${req.params.sessionId}`),
+  startSessionRecording,
+)
+
+router.post(
+  '/sessions/:sessionId/recording/stop',
+  authenticate,
+  requireActiveAccount,
+  authorize('admin', 'supervisor', 'teacher'),
+  validate(sessionParamSchema, 'params'),
+  withLock((req) => `livekit:recording:${req.params.sessionId}`),
+  stopSessionRecording,
 )
 
 export default router

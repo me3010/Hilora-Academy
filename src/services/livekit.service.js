@@ -18,6 +18,8 @@ export {
   provisionLiveKitRoomForSession,
   createLiveKitParticipantToken,
   removeLiveKitParticipant,
+  startSessionRecordingEgress,
+  stopSessionRecordingEgress,
 } from './livekitRoom.service.js'
 
 import { removeLiveKitParticipant } from './livekitRoom.service.js'
@@ -380,6 +382,7 @@ export const handleLiveKitWebhookEvent = async (event) => {
     const participantUserId = extractParticipantUserId(event)
     const trackType = event?.track?.type || null
     const trackSource = event?.track?.source || null
+    const monitoringEnabled = Boolean(session.aiMonitoring?.enabled)
 
     return {
       handled: true,
@@ -388,14 +391,19 @@ export const handleLiveKitWebhookEvent = async (event) => {
       participantUserId,
       trackType,
       trackSource,
-      aiAnalysisStarted: false,
-      reason:
-        'LiveKit webhook metadata does not contain raw media. A separate media pipeline is required for STT/OCR.',
+      aiMonitoringEnabled: monitoringEnabled,
+      aiAnalysisStarted: monitoringEnabled,
+      reason: monitoringEnabled
+        ? 'Session AI monitoring is active; client/worker should stream chunks to /ai/stream/ingest.'
+        : 'AI monitoring is not enabled for this session.',
     }
   }
 
   if (eventName === 'egress_started') {
     session.recordingStatus = 'recording'
+    if (event?.egressInfo?.egressId) {
+      session.recordingEgressId = event.egressInfo.egressId
+    }
     await session.save()
 
     return {
@@ -403,6 +411,7 @@ export const handleLiveKitWebhookEvent = async (event) => {
       event: eventName,
       classId: String(session._id),
       recordingStatus: session.recordingStatus,
+      recordingEgressId: session.recordingEgressId,
     }
   }
 
@@ -419,10 +428,23 @@ export const handleLiveKitWebhookEvent = async (event) => {
   }
 
   if (eventName === 'egress_ended') {
+    const fileResult = event?.egressInfo?.fileResults?.[0]
     const fileLocation =
-      event?.egressInfo?.fileResults?.[0]?.location ||
+      fileResult?.location ||
+      session.recordingStorage?.playbackUrl ||
       event?.egressInfo?.file?.filepath ||
       null
+
+    session.recordingStatus = fileLocation ? 'available' : 'failed'
+    if (fileLocation) {
+      session.recordingUrl = fileLocation
+      session.recordingStorage = {
+        ...(session.recordingStorage || {}),
+        playbackUrl: fileLocation,
+      }
+    }
+    await session.save()
+
     if (fileLocation) {
       try {
         await syncClassRecordingToParticipants({
@@ -444,6 +466,7 @@ export const handleLiveKitWebhookEvent = async (event) => {
       handled: true,
       event: eventName,
       classId: String(session._id),
+      recordingStatus: session.recordingStatus,
       recordingUrl: fileLocation,
     }
   }

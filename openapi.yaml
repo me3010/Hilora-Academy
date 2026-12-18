@@ -1,2341 +1,542 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
-  title: Hilora Academy Backend API
-  version: 1.0.0
-  description: 'API contract for HM Academy. Base path: /api/v1. Authenticated endpoints use Bearer access tokens.
-    Email notifications are dispatched through the email queue; the application does not create or persist in-app
-    notification records. LiveKit attendance is driven by signed provider webhooks.'
+  title: HM Academy Backend API
+  version: 1.3.0
+  description: >
+    مواصفات OpenAPI الإنتاجية لنظام HM Academy Backend المبنية على الـ routes
+    والـ controllers والموديلات الفعلية (Auth, Users, Chats & Moderation,
+    Academic Engagement, Schedule & Attendance, LiveKit & Egress, Live AI,
+    Subscriptions & Ledger).
 servers:
-- url: http://localhost:5000/api/v1
-  description: Local development
-- url: https://{host}/api/v1
-  description: Production
-  variables:
-    host:
-      default: api.example.com
+  - url: https://api.hm-academy.example/api/v1
+    description: Production API v1 Base URL
+  - url: /api/v1
+    description: Relative API v1 Base Path
+
+security:
+  - bearerAuth: []
+
 tags:
-- name: System
-- name: Authentication
-- name: Users
-- name: Chat
-- name: Moderation
-- name: Academic
-- name: Scheduling
-- name: LiveKit
-- name: AI Moderation
-- name: Subscriptions
-paths:
-  /health:
-    get:
-      tags:
-      - System
-      summary: Health check
-      description: Public liveness endpoint. Returns status and server timestamp.
-      operationId: getHealthCheck
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-  /auth/login:
-    post:
-      tags:
-      - Authentication
-      summary: Login
-      description: Validates email and password, then creates an authenticated session and returns access/session
-        credentials. Rate limited.
-      operationId: postLogin
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginRequest'
-  /auth/googlelogin:
-    post:
-      tags:
-      - Authentication
-      summary: Google login
-      description: Verifies a Google identity token and creates or resolves the user session. Rate limited.
-      operationId: postGoogleLogin
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/GoogleLoginRequest'
-  /auth/register/send-otp:
-    post:
-      tags:
-      - Authentication
-      summary: Send registration OTP
-      description: Validates registration details and emails a one-time code. Registration data is held temporarily
-        in Redis until verification.
-      operationId: postSendRegistrationOtp
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RegisterRequest'
-  /auth/register/verify-otp:
-    post:
-      tags:
-      - Authentication
-      summary: Verify registration OTP
-      description: Consumes the OTP and creates the pending-approval user account. OTP can be used once.
-      operationId: postVerifyRegistrationOtp
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/OtpRequest'
-  /auth/forgotpassword/send-otp:
-    post:
-      tags:
-      - Authentication
-      summary: Send password reset OTP
-      description: Emails a password reset OTP for the account.
-      operationId: postSendPasswordResetOtp
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EmailRequest'
-  /auth/forgotpassword/verify-otp:
-    post:
-      tags:
-      - Authentication
-      summary: Verify reset OTP
-      description: Verifies the reset OTP and updates the password.
-      operationId: postVerifyResetOtp
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ResetPasswordRequest'
-  /auth/logout:
-    post:
-      tags:
-      - Authentication
-      summary: Logout
-      description: Revokes the current session.
-      operationId: postLogout
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: refreshToken
-        in: cookie
-        required: true
-        schema:
-          type: string
-        description: HTTP-only refresh token cookie set by the authentication endpoints.
-  /auth/logout-all:
-    post:
-      tags:
-      - Authentication
-      summary: Logout all sessions
-      description: Revokes all active sessions belonging to the authenticated user.
-      operationId: postLogoutAllSessions
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-  /auth/refresh:
-    post:
-      tags:
-      - Authentication
-      summary: Refresh session
-      description: Rotates the refresh credential and returns fresh authentication credentials. Uses the configured
-        refresh-token transport.
-      operationId: postRefreshSession
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      parameters:
-      - name: refreshToken
-        in: cookie
-        required: true
-        schema:
-          type: string
-        description: HTTP-only refresh token cookie set by the authentication endpoints.
-  /auth/sessions:
-    get:
-      tags:
-      - Authentication
-      summary: List active sessions
-      description: Lists active sessions for the authenticated user.
-      operationId: getListActiveSessions
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-  /auth/sessions/{sessionId}:
-    delete:
-      tags:
-      - Authentication
-      summary: Delete session
-      description: Revokes one session belonging to the authenticated user.
-      operationId: deleteDeleteSession
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: sessionId
-        in: path
-        required: true
-        schema:
-          type: string
-        description: sessionId identifier.
-  /users/me:
-    get:
-      tags:
-      - Users
-      summary: Get current user
-      description: Returns the authenticated user profile.
-      operationId: getGetCurrentUser
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-    patch:
-      tags:
-      - Users
-      summary: Update current user
-      description: Updates allowed profile fields. Avatar upload is multipart/form-data.
-      operationId: patchUpdateCurrentUser
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/UserProfileUpdate'
-  /users/my-children:
-    get:
-      tags:
-      - Users
-      summary: List my children
-      description: Parent-only endpoint. Returns linked child accounts.
-      operationId: getListMyChildren
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-  /users:
-    get:
-      tags:
-      - Users
-      summary: List users
-      description: Admin and supervisor user listing with validated filters and cursor pagination.
-      operationId: getListUsers
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-  /users/add:
-    post:
-      tags:
-      - Users
-      summary: Create user as admin
-      description: Admin creates an account. Avatar is optional multipart upload.
-      operationId: postCreateUserAsAdmin
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/CreateUserRequest'
-  /users/{id}:
-    get:
-      tags:
-      - Users
-      summary: Get user
-      description: Admin and supervisor retrieve a user by ID.
-      operationId: getGetUser
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-    patch:
-      tags:
-      - Users
-      summary: Update user as admin
-      description: Admin updates account and role-specific profile data. Avatar upload is optional.
-      operationId: patchUpdateUserAsAdmin
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/UserUpdateRequest'
-  /users/{id}/approve:
-    post:
-      tags:
-      - Users
-      summary: Approve user
-      description: Admin approves a pending account and triggers an email.
-      operationId: postApproveUser
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-  /users/{id}/unban:
-    post:
-      tags:
-      - Users
-      summary: Unban user
-      description: Admin restores a banned user and triggers an email.
-      operationId: postUnbanUser
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UnbanRequest'
-  /chats/conversations:
-    get:
-      tags:
-      - Chat
-      summary: List conversations
-      description: Lists conversations in which the current user is a participant.
-      operationId: getListConversations
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-  /chats/conversations/system/sync:
-    post:
-      tags:
-      - Chat
-      summary: Synchronize staff groups
-      description: Admin synchronizes the system-managed supervisor/admin and teacher/admin conversations.
-      operationId: postSynchronizeStaffGroups
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-  /chats/conversations/{id}/participants:
-    post:
-      tags:
-      - Chat
-      summary: Add conversation participant
-      description: Admin adds an active account to a conversation.
-      operationId: postAddConversationParticipant
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AddParticipantRequest'
-  /chats/conversations/{id}/messages:
-    get:
-      tags:
-      - Chat
-      summary: List conversation messages
-      description: Returns paginated messages for a conversation the user belongs to. Admin may review conversations.
-      operationId: getListConversationMessages
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-    post:
-      tags:
-      - Chat
-      summary: Send or edit message
-      description: Sends a text or approved voice message. External contact details are blocked. Recipients receive
-        email notifications; no in-app notification records are created.
-      operationId: postSendOrEditMessage
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SendMessageRequest'
-  /chats/conversations/{id}/seen:
-    post:
-      tags:
-      - Chat
-      summary: Mark messages seen
-      description: Marks supplied messages as read by the authenticated participant.
-      operationId: postMarkMessagesSeen
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/MarkSeenRequest'
-  /chats/conversations/{id}/messages/{messageId}:
-    delete:
-      tags:
-      - Chat
-      summary: Delete message
-      description: Deletes a message for the current user or everyone according to the validated delete scope.
-      operationId: deleteDeleteMessage
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-      - name: messageId
-        in: path
-        required: true
-        schema:
-          type: string
-        description: messageId identifier.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DeleteMessageRequest'
-  /chats/moderation/incidents:
-    get:
-      tags:
-      - Moderation
-      summary: List moderation incidents
-      description: Admin and supervisor review of moderation incidents.
-      operationId: getListModerationIncidents
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-  /chats/moderation/incidents/{id}/review:
-    patch:
-      tags:
-      - Moderation
-      summary: Review moderation incident
-      description: Admin marks an incident as reviewed or unreviewed.
-      operationId: patchReviewModerationIncident
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ReviewIncidentRequest'
-  /chats/moderation/unban/{userId}:
-    post:
-      tags:
-      - Moderation
-      summary: Lift account ban
-      description: Admin lifts an account ban and emails the affected user.
-      operationId: postLiftAccountBan
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: userId
-        in: path
-        required: true
-        schema:
-          type: string
-        description: userId identifier.
-  /academicEngagement/courses:
-    get:
-      tags:
-      - Academic
-      summary: List courses
-      description: Lists active courses for ordinary users and supports admin filters.
-      operationId: getListCourses
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-    post:
-      tags:
-      - Academic
-      summary: Create course
-      description: Admin or supervisor creates a course.
-      operationId: postCreateCourse
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CourseRequest'
-  /academicEngagement/courses/{id}:
-    patch:
-      tags:
-      - Academic
-      summary: Update course
-      description: Admin or supervisor updates a course.
-      operationId: patchUpdateCourse
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CourseUpdateRequest'
-  /academicEngagement/materials:
-    get:
-      tags:
-      - Academic
-      summary: List materials
-      description: Lists learning materials filtered by course, country, curriculum and user eligibility.
-      operationId: getListMaterials
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-    post:
-      tags:
-      - Academic
-      summary: Create material
-      description: Admin, supervisor or teacher uploads learning material. Production requires multipart/form-data.
-      operationId: postCreateMaterial
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/MaterialRequest'
-  /academicEngagement/materials/{id}:
-    patch:
-      tags:
-      - Academic
-      summary: Update material
-      description: Admin, supervisor or teacher updates material metadata/files.
-      operationId: patchUpdateMaterial
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/MaterialUpdateRequest'
-  /academicEngagement/evaluations:
-    get:
-      tags:
-      - Academic
-      summary: List evaluations
-      description: Lists evaluations visible to the authenticated user.
-      operationId: getListEvaluations
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-    post:
-      tags:
-      - Academic
-      summary: Create evaluation
-      description: Creates a validated student/teacher evaluation and queues an email to the target user.
-      operationId: postCreateEvaluation
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EvaluationRequest'
-  /academicEngagement/favorites:
-    get:
-      tags:
-      - Academic
-      summary: List favorites
-      description: Lists the authenticated user favorites.
-      operationId: getListFavorites
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-  /academicEngagement/favorites/toggle:
-    post:
-      tags:
-      - Academic
-      summary: Toggle favorite
-      description: Adds or removes a favorite for the authenticated user.
-      operationId: postToggleFavorite
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FavoriteRequest'
-  /scheduleAttendance/groups:
-    get:
-      tags:
-      - Scheduling
-      summary: List groups
-      description: Lists groups visible to the authenticated role with filters and cursor pagination.
-      operationId: getListGroups
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-    post:
-      tags:
-      - Scheduling
-      summary: Create or update group
-      description: Admin creates or updates a group, assigns teacher/students/parents and recurring schedule.
-      operationId: postCreateOrUpdateGroup
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/GroupRequest'
-  /scheduleAttendance/sessions:
-    get:
-      tags:
-      - Scheduling
-      summary: List class sessions
-      description: Lists class sessions visible to the authenticated role.
-      operationId: getListClassSessions
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-    post:
-      tags:
-      - Scheduling
-      summary: Create class session
-      description: Admin creates a class session and schedules email reminders and attendance monitoring jobs.
-      operationId: postCreateClassSession
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SessionRequest'
-  /scheduleAttendance/sessions/{id}:
-    delete:
-      tags:
-      - Scheduling
-      summary: Delete class session
-      description: Admin deletes a session and processes applicable credit refunds.
-      operationId: deleteDeleteClassSession
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-  /scheduleAttendance/sessions/{id}/start:
-    post:
-      tags:
-      - Scheduling
-      summary: Start class session
-      description: Admin or assigned teacher provisions a real LiveKit room and starts the session timer.
-      operationId: postStartClassSession
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-  /scheduleAttendance/sessions/{id}/join:
-    post:
-      tags:
-      - Scheduling
-      summary: Join class session
-      description: Assigned participant receives a real LiveKit join token. Attendance is recorded only by the signed
-        participant_joined webhook.
-      operationId: postJoinClassSession
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-  /scheduleAttendance/sessions/{id}/leave:
-    post:
-      tags:
-      - Scheduling
-      summary: Leave class session
-      description: Confirms authorization and instructs the client to disconnect. Actual leave time is recorded
-        by the signed participant_left webhook.
-      operationId: postLeaveClassSession
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-        description: id identifier.
-  /scheduleAttendance/attendance:
-    post:
-      tags:
-      - Scheduling
-      summary: Create or update attendance
-      description: Admin or supervisor records attendance manually. Automated attendance comes from LiveKit events
-        and finalization workers.
-      operationId: postCreateOrUpdateAttendance
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AttendanceRequest'
-  /scheduleAttendance/attendance/monitor/run:
-    post:
-      tags:
-      - Scheduling
-      summary: Run attendance monitor
-      description: Admin or supervisor triggers the attendance monitor with timezone and monthly absence limit.
-      operationId: postRunAttendanceMonitor
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AttendanceMonitorRequest'
-  /livekit/webhook:
-    post:
-      tags:
-      - LiveKit
-      summary: Receive LiveKit webhook
-      description: Verifies the signed LiveKit webhook authorization and raw request body hash. Configure this URL
-        in the LiveKit project.
-      operationId: postReceiveLivekitWebhook
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      requestBody:
-        required: true
-        content:
-          application/webhook+json:
-            schema:
-              $ref: '#/components/schemas/WebhookEvent'
-      security:
-      - liveKitWebhookAuth: []
-  /livekit/rooms/{sessionId}/provision:
-    post:
-      tags:
-      - LiveKit
-      summary: Provision LiveKit room
-      description: Admin or supervisor creates or verifies the real LiveKit room. This does not mark the session
-        started.
-      operationId: postProvisionLivekitRoom
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: sessionId
-        in: path
-        required: true
-        schema:
-          type: string
-        description: sessionId identifier.
-  /livekit/sessions/{sessionId}/token:
-    post:
-      tags:
-      - LiveKit
-      summary: Issue LiveKit participant token
-      description: Issues a signed participant token only to an assigned, active, non-banned participant.
-      operationId: postIssueLivekitParticipantToken
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: sessionId
-        in: path
-        required: true
-        schema:
-          type: string
-        description: sessionId identifier.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LiveKitTokenRequest'
-  /ai/bind:
-    post:
-      tags:
-      - AI Moderation
-      summary: Enable AI monitoring
-      description: Admin or supervisor enables audio STT and/or camera OCR monitoring for a class session.
-      operationId: postEnableAiMonitoring
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AiBindRequest'
-  /ai/analyze:
-    post:
-      tags:
-      - AI Moderation
-      summary: Analyze session media
-      description: Admin or supervisor submits a transcript, extracted text, audio base64 or image base64. Raw media
-        uses the configured OpenAI-compatible transcription/vision endpoints. LiveKit track_published metadata alone
-        is not raw media.
-      operationId: postAnalyzeSessionMedia
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AiAnalyzeRequest'
-  /subscriptions/balance:
-    get:
-      tags:
-      - Subscriptions
-      summary: Get subscription balance
-      description: Student, parent or admin retrieves the relevant student subscription balance.
-      operationId: getGetSubscriptionBalance
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-  /subscriptions/renew:
-    post:
-      tags:
-      - Subscriptions
-      summary: Renew student subscription
-      description: Admin manually renews a student subscription and writes an idempotent credit ledger entry. This
-        endpoint does not capture payment.
-      operationId: postRenewStudentSubscription
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RenewSubscriptionRequest'
-  /subscriptions/credits/adjust:
-    post:
-      tags:
-      - Subscriptions
-      summary: Adjust student credits
-      description: Admin grants, deducts, refunds or adjusts credits with an idempotent ledger entry.
-      operationId: postAdjustStudentCredits
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AdjustCreditsRequest'
-  /subscriptions/sessions/renew:
-    post:
-      tags:
-      - Subscriptions
-      summary: Extend class session
-      description: Admin adjusts a class session duration and reschedules finalization.
-      operationId: postExtendClassSession
-      responses:
-        '200':
-          description: Request completed successfully.
-        '201':
-          description: Resource created successfully.
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '429':
-          description: Rate limit exceeded.
-        '500':
-          $ref: '#/components/responses/ServerError'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RenewSessionRequest'
+  - name: Health
+    description: فحص جاهزية الخدمة
+  - name: Auth
+    description: تسجيل الدخول، OTP، Google OAuth، تحديث التوكنات، وإدارة الجلسات
+  - name: Users
+    description: الملف الشخصي، الأبناء، إدارة المستخدمين، الموافقات، ورفع الحظر
+  - name: Chats & Moderation
+    description: المحادثات، الرسائل، القراءة، الحذف، ومخالفات الإشراف
+  - name: Academic Engagement
+    description: الكورسات، المواد التعليمية، التقييمات، والمفضلة
+  - name: Schedule & Attendance
+    description: المجموعات، الحصص، الانضمام/المغادرة، والحضور والمراقبة
+  - name: LiveKit & Recording
+    description: تجهيز غرف LiveKit، توكنات الدخول، التسجيل Egress، وWebhook
+  - name: Live AI Monitoring
+    description: ربط المراقبة بالذكاء الاصطناعي، التحليل المباشر، وطابور BullMQ
+  - name: Subscriptions
+    description: رصيد الاشتراك، التجديد، تعديل الكريدت، وتمديد الحصص
+
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-    liveKitWebhookAuth:
-      type: http
-      scheme: bearer
-      description: LiveKit-signed webhook JWT. The backend verifies the body hash against the raw request body.
+      description: JWT Access Token في هيدر Authorization بصيغة Bearer <token>
+    refreshCookieAuth:
+      type: apiKey
+      in: cookie
+      name: refreshToken
+      description: HttpOnly Cookie تحتوي على Refresh Token
+
+  parameters:
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: مفتاح منع التكرار (8 إلى 128 حرفاً) ويجب أن يطابق body.idempotencyKey إن وُجد.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+        example: sub-renew-675f1a2b-20261218
+
   schemas:
-    LoginRequest:
+    ObjectId:
+      type: string
+      pattern: '^[0-9a-fA-F]{24}$'
+      example: 675f1a2b3c4d5e6f7a8b9c0d
+
+    PaginationMeta:
       type: object
-      required:
-      - email
-      - password
+      required: [limit, nextCursor, hasMore]
       properties:
-        email:
+        limit:
+          type: integer
+          example: 20
+        nextCursor:
           type: string
-          format: email
-        password:
-          type: string
-          format: password
-      additionalProperties: false
-    GoogleLoginRequest:
-      type: object
-      required:
-      - idToken
-      properties:
-        idToken:
-          type: string
-      additionalProperties: false
-    RegisterRequest:
-      type: object
-      required:
-      - email
-      - password
-      properties:
-        fullName:
-          type: string
-        email:
-          type: string
-          format: email
-        password:
-          type: string
-          format: password
-      additionalProperties: false
-    OtpRequest:
-      type: object
-      required:
-      - email
-      - otp
-      properties:
-        email:
-          type: string
-          format: email
-        otp:
-          type: string
-          minLength: 6
-          maxLength: 6
-      additionalProperties: false
-    EmailRequest:
-      type: object
-      required:
-      - email
-      properties:
-        email:
-          type: string
-          format: email
-      additionalProperties: false
-    ResetPasswordRequest:
-      type: object
-      required:
-      - email
-      - otp
-      - newPassword
-      properties:
-        email:
-          type: string
-          format: email
-        otp:
-          type: string
-        newPassword:
-          type: string
-          format: password
-      additionalProperties: false
-    RefreshRequest:
-      type: object
-      description: Provide the refresh credential using the transport configured by the auth controller.
-      additionalProperties: true
-    UserProfileUpdate:
-      type: object
-      description: Multipart form fields accepted by the profile update controller; avatar is an optional file.
-      additionalProperties: true
-    CreateUserRequest:
-      type: object
-      description: Fields validated by createUserSchema. Avatar may be uploaded as a multipart file.
-      additionalProperties: true
-    UserUpdateRequest:
-      type: object
-      description: Allowed fields validated by updateUserSchema.
-      additionalProperties: true
-    UnbanRequest:
+          nullable: true
+          example: 675f1a2b3c4d5e6f7a8b9c00
+        hasMore:
+          type: boolean
+          example: false
+
+    ResponseMeta:
       type: object
       properties:
-        reason:
-          type: string
-          maxLength: 300
-      additionalProperties: false
-    AddParticipantRequest:
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+        alreadyExists:
+          type: boolean
+          example: false
+
+    ApiResponse:
       type: object
-      required:
-      - userId
+      required: [success, message]
       properties:
-        userId:
+        success:
+          type: boolean
+          example: true
+        message:
           type: string
-        role:
+          example: Operation completed successfully.
+        data:
+          nullable: true
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+
+    ErrorResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
           type: string
-      additionalProperties: false
-    SendMessageRequest:
+          example: Validation failed.
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+    AvailabilitySlot:
+      type: object
+      required: [day, startTime, endTime]
+      properties:
+        day:
+          type: string
+          enum: [saturday, sunday, monday, tuesday, wednesday, thursday, friday]
+        startTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
+          example: '16:00'
+        endTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
+          example: '18:00'
+
+    UserSubscription:
       type: object
       properties:
-        messageId:
+        isSubscribed:
+          type: boolean
+          example: true
+        planCode:
           type: string
-        body:
-          type: string
-          maxLength: 3000
-        messageType:
-          type: string
-          enum:
-          - text
-          - audio
-        voiceRecord:
-          type: object
-        voiceTranscript:
-          type: string
-          maxLength: 10000
-        voiceDurationSec:
+          example: standard_monthly
+        creditsBalance:
           type: number
           minimum: 0
-          maximum: 3600
-      additionalProperties: false
-    MarkSeenRequest:
-      type: object
-      required:
-      - messageIds
-      properties:
-        messageIds:
-          type: array
-          maxItems: 100
-          items:
-            type: string
-      additionalProperties: false
-    DeleteMessageRequest:
-      type: object
-      description: Validated delete scope and optional fields from deleteMessageSchema.
-      additionalProperties: true
-    ReviewIncidentRequest:
-      type: object
-      required:
-      - reviewedByAdmin
-      properties:
-        reviewedByAdmin:
+          example: 8
+        totalCreditsGranted:
+          type: number
+          minimum: 0
+          example: 12
+        autoRenew:
           type: boolean
-      additionalProperties: false
-    CourseRequest:
+          example: false
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        renewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        activatedBy:
+          $ref: '#/components/schemas/ObjectId'
+
+    User:
       type: object
-      required:
-      - title
-      - type
+      required: [_id, fullName, email, role, status, isVerified, country, timezone]
       properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        fullName:
+          type: string
+          example: Mona Ahmed
+        email:
+          type: string
+          format: email
+          example: mona@example.com
+        phone:
+          type: string
+          nullable: true
+          example: '+201000000000'
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+        role:
+          type: string
+          enum: [admin, supervisor, teacher, student, parent]
+        status:
+          type: string
+          enum: [pending_approval, active, suspended, banned]
+        isVerified:
+          type: boolean
+        country:
+          type: string
+          example: EG
+        timezone:
+          type: string
+          example: Africa/Cairo
+        studentInfo:
+          type: object
+          properties:
+            curriculum:
+              type: string
+            gradeLevel:
+              type: string
+            guardianId:
+              $ref: '#/components/schemas/ObjectId'
+            subscription:
+              $ref: '#/components/schemas/UserSubscription'
+        teacherInfo:
+          type: object
+          properties:
+            bio:
+              type: string
+            hourlyRate:
+              type: number
+            status:
+              type: string
+              enum: [active, inactive]
+            cvUrl:
+              type: string
+              nullable: true
+            specialties:
+              type: array
+              items:
+                type: string
+            supportedCurricula:
+              type: array
+              items:
+                type: string
+            availabilitySlots:
+              type: array
+              items:
+                $ref: '#/components/schemas/AvailabilitySlot'
+        guardianInfo:
+          type: object
+          properties:
+            childrenIds:
+              type: array
+              items:
+                $ref: '#/components/schemas/ObjectId'
+            adminConversationId:
+              $ref: '#/components/schemas/ObjectId'
+            contactPreferences:
+              type: object
+              properties:
+                emailAlerts:
+                  type: boolean
+                dailySchedule7am:
+                  type: boolean
+                attendanceAlerts:
+                  type: boolean
+        banReason:
+          type: string
+          nullable: true
+        bannedAt:
+          type: string
+          format: date-time
+          nullable: true
+        bannedBy:
+          $ref: '#/components/schemas/ObjectId'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AuthSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        ip:
+          type: string
+        userAgent:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+
+    RecordingStorage:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum: [s3, r2, minio, none]
+        bucket:
+          type: string
+          nullable: true
+        objectKey:
+          type: string
+          nullable: true
+        playbackUrl:
+          type: string
+          nullable: true
+
+    ClassSession:
+      type: object
+      required: [_id, classCode, classType, courseId, teacherId, startAt, endAt, status]
+      properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        classCode:
+          type: string
+          example: CLS-A1B2C3
+        classType:
+          type: string
+          enum: [private, group]
+        courseId:
+          $ref: '#/components/schemas/ObjectId'
+        groupId:
+          $ref: '#/components/schemas/ObjectId'
+          nullable: true
+        conversationId:
+          $ref: '#/components/schemas/ObjectId'
+          nullable: true
+        teacherId:
+          $ref: '#/components/schemas/ObjectId'
+        studentIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObjectId'
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          minimum: 15
+        actualStartedAt:
+          type: string
+          format: date-time
+          nullable: true
+        actualEndedAt:
+          type: string
+          format: date-time
+          nullable: true
+        teacherJoinedAt:
+          type: string
+          format: date-time
+          nullable: true
+        meetingProvider:
+          type: string
+          enum: [livekit, daily, agora, custom]
+        meetingRoomId:
+          type: string
+          nullable: true
+        meetingJoinUrl:
+          type: string
+          nullable: true
+        livekitRoomName:
+          type: string
+          nullable: true
+        recordingStatus:
+          type: string
+          enum: [none, pending, recording, processing, available, failed]
+        recordingEgressId:
+          type: string
+          nullable: true
+        recordingStorage:
+          $ref: '#/components/schemas/RecordingStorage'
+        recordingUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [scheduled, live, completed, cancelled, no_show]
+        uiColorCode:
+          type: string
+          enum: [green, red, orange, yellow]
+        isMakeup:
+          type: boolean
+        originalClassId:
+          $ref: '#/components/schemas/ObjectId'
+          nullable: true
+        lessonTopic:
+          type: string
+        notes:
+          type: string
+        aiMonitoring:
+          type: object
+          properties:
+            enabled:
+              type: boolean
+            audioSttEnabled:
+              type: boolean
+            cameraOcrEnabled:
+              type: boolean
+            boundAt:
+              type: string
+              format: date-time
+              nullable: true
+            lastAnalyzedAt:
+              type: string
+              format: date-time
+              nullable: true
+            flagsCount:
+              type: integer
+
+    Group:
+      type: object
+      required: [_id, name, code, groupType, courseId, teacherId, status]
+      properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        name:
+          type: string
+        code:
+          type: string
+        groupType:
+          type: string
+          enum: [private, group]
+        courseId:
+          $ref: '#/components/schemas/ObjectId'
+        gradeLevel:
+          type: string
+        teacherId:
+          $ref: '#/components/schemas/ObjectId'
+        studentIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObjectId'
+        conversationId:
+          $ref: '#/components/schemas/ObjectId'
+          nullable: true
+        daysPerWeek:
+          type: integer
+        status:
+          type: string
+          enum: [active, archived]
+
+    Attendance:
+      type: object
+      required: [_id, classId, studentId, teacherId, attendanceSource, status, uiColorCode]
+      properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        classId:
+          $ref: '#/components/schemas/ObjectId'
+        studentId:
+          $ref: '#/components/schemas/ObjectId'
+        teacherId:
+          $ref: '#/components/schemas/ObjectId'
+        attendanceSource:
+          type: string
+          enum: [system_auto, zoom_report, manual_teacher, manual_admin]
+        studentConfirmed:
+          type: boolean
+        teacherConfirmed:
+          type: boolean
+        studentJoinedAt:
+          type: string
+          format: date-time
+          nullable: true
+        teacherJoinedAt:
+          type: string
+          format: date-time
+          nullable: true
+        studentLeftAt:
+          type: string
+          format: date-time
+          nullable: true
+        teacherLeftAt:
+          type: string
+          format: date-time
+          nullable: true
+        studentLateMinutes:
+          type: integer
+        lateParty:
+          type: string
+          enum: [none, student, teacher, both]
+        isLateOver15Min:
+          type: boolean
+        status:
+          type: string
+          enum: [present, late, absent, excused]
+        uiColorCode:
+          type: string
+          enum: [green, red, orange, yellow]
+        deductedFromBalance:
+          type: boolean
+        editReason:
+          type: string
+          nullable: true
+
+    SubscriptionLedger:
+      type: object
+      required: [_id, studentId, idempotencyKey, entryType, creditsDelta, balanceBefore, balanceAfter]
+      properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        studentId:
+          $ref: '#/components/schemas/ObjectId'
+        classSessionId:
+          $ref: '#/components/schemas/ObjectId'
+          nullable: true
+        idempotencyKey:
+          type: string
+        entryType:
+          type: string
+          enum: [grant, renew, deduct, refund, adjust]
+        creditsDelta:
+          type: integer
+        balanceBefore:
+          type: integer
+        balanceAfter:
+          type: integer
+        reason:
+          type: string
+        actorId:
+          $ref: '#/components/schemas/ObjectId'
+        createdAt:
+          type: string
+          format: date-time
+
+    Course:
+      type: object
+      required: [_id, title, type, categories, isActive]
+      properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
         title:
           type: string
         type:
@@ -2348,321 +549,2233 @@ components:
           type: string
         isActive:
           type: boolean
-      additionalProperties: false
-    CourseUpdateRequest:
+
+    Material:
       type: object
-      description: Partial course fields validated by updateCourseSchema.
-      additionalProperties: true
-    MaterialRequest:
-      type: object
-      description: Multipart fields validated by createMaterialSchema. Upload one or more files using the file field,
-        plus courseId, title and applicable curriculum/country metadata.
-      additionalProperties: true
-    MaterialUpdateRequest:
-      type: object
-      description: Multipart fields validated by updateMaterialSchema.
-      additionalProperties: true
-    EvaluationRequest:
-      type: object
-      description: Fields validated by createEvaluationSchema, including targetUserId and evaluation content/type.
-      additionalProperties: true
-    FavoriteRequest:
-      type: object
-      description: Fields validated by upsertFavoriteSchema, including targetUserId and favoriteType.
-      additionalProperties: true
-    GroupRequest:
-      type: object
-      required:
-      - name
-      - groupType
-      - courseId
-      - teacherId
+      required: [_id, courseId, category, gradeLevel, title, kind, urls, isActive]
       properties:
-        name:
-          type: string
-        groupType:
-          type: string
-          enum:
-          - private
-          - group
+        _id:
+          $ref: '#/components/schemas/ObjectId'
         courseId:
+          $ref: '#/components/schemas/ObjectId'
+        category:
           type: string
-        teacherId:
+        gradeLevel:
           type: string
-        studentIds:
+        title:
+          type: string
+        kind:
+          type: string
+        urls:
           type: array
           items:
             type: string
-        parentIds:
-          type: array
-          items:
-            type: string
-        recurringSchedule:
+            format: uri
+        isActive:
+          type: boolean
+
+    Evaluation:
+      type: object
+      required: [_id, evaluationType, reviewerId, targetUserId, isVisible]
+      properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        evaluationType:
+          type: string
+          enum: [teacher_rating, student_evaluation]
+        reviewerId:
+          $ref: '#/components/schemas/ObjectId'
+        targetUserId:
+          $ref: '#/components/schemas/ObjectId'
+        classSessionId:
+          $ref: '#/components/schemas/ObjectId'
+          nullable: true
+        rating:
+          type: number
+          minimum: 1
+          maximum: 5
+          nullable: true
+        criteria:
+          type: object
+          additionalProperties: true
+        comment:
+          type: string
+        isVisible:
+          type: boolean
+
+    Favorite:
+      type: object
+      required: [_id, userId, targetUserId, favoriteType, hasNote]
+      properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        userId:
+          $ref: '#/components/schemas/ObjectId'
+        targetUserId:
+          $ref: '#/components/schemas/ObjectId'
+        favoriteType:
+          type: string
+          enum: [favorite_teacher, favorite_student]
+        hasNote:
+          type: boolean
+        note:
+          type: string
+          nullable: true
+
+    Conversation:
+      type: object
+      required: [_id, type, title, participants, isArchived]
+      properties:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        type:
+          type: string
+          enum: [private_session, group_session, admin_supervisor, admin_teachers]
+        title:
+          type: string
+        participants:
           type: array
           items:
             type: object
-      additionalProperties: true
-    SessionRequest:
+            properties:
+              userId:
+                $ref: '#/components/schemas/ObjectId'
+              role:
+                type: string
+                enum: [admin_owner, supervisor, teacher, student, parent]
+              joinedAt:
+                type: string
+                format: date-time
+        lastMessage:
+          type: object
+          properties:
+            text:
+              type: string
+            senderId:
+              $ref: '#/components/schemas/ObjectId'
+            sentAt:
+              type: string
+              format: date-time
+              nullable: true
+        isArchived:
+          type: boolean
+
+    Message:
       type: object
-      required:
-      - classType
-      - courseId
-      - teacherId
-      - startAt
+      required: [_id, conversationId, senderId, messageType, moderationStatus]
       properties:
-        classType:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        conversationId:
+          $ref: '#/components/schemas/ObjectId'
+        senderId:
+          $ref: '#/components/schemas/ObjectId'
+        messageType:
           type: string
-          enum:
-          - private
-          - group
-          - trial
-          - makeup
-        courseId:
+          enum: [text, image, audio, video, system]
+        body:
           type: string
-        groupId:
-          type: string
+        voiceRecord:
+          type: object
           nullable: true
-        teacherId:
+          properties:
+            url:
+              type: string
+              nullable: true
+            storageKey:
+              type: string
+              nullable: true
+            durationSec:
+              type: number
+            mimeType:
+              type: string
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum: [image, video, file]
+              url:
+                type: string
+              publicId:
+                type: string
+                nullable: true
+              mimeType:
+                type: string
+              sizeBytes:
+                type: number
+              durationSec:
+                type: number
+        moderationStatus:
           type: string
-        studentIds:
+          enum: [clean, flagged, blocked]
+        flaggedKeywords:
           type: array
           items:
             type: string
-        startAt:
-          type: string
-          format: date-time
-        endAt:
-          type: string
-          format: date-time
-        durationMinutes:
-          type: integer
-          minimum: 15
-          maximum: 360
-        isMakeup:
+        isEdited:
           type: boolean
-      additionalProperties: true
-    AttendanceRequest:
+        editedAt:
+          type: string
+          format: date-time
+          nullable: true
+        isDeletedForEveryone:
+          type: boolean
+        deleteScope:
+          type: string
+          enum: [none, for_me, for_everyone]
+
+    ModerationIncident:
       type: object
-      required:
-      - classId
-      - studentId
+      required: [_id, userId, source, matchedRule, actionTaken, removedFromConversations, reviewedByAdmin]
       properties:
-        classId:
+        _id:
+          $ref: '#/components/schemas/ObjectId'
+        userId:
+          $ref: '#/components/schemas/ObjectId'
+        conversationId:
+          $ref: '#/components/schemas/ObjectId'
+          nullable: true
+        messageId:
+          $ref: '#/components/schemas/ObjectId'
+          nullable: true
+        source:
           type: string
-        studentId:
+          enum: [chat_text, chat_media, live_audio_stt, camera_monitor]
+        detectedContent:
           type: string
-        attendanceSource:
+        matchedRule:
           type: string
+        actionTaken:
+          type: string
+          enum: [warning, session_ban, account_ban]
+        removedFromConversations:
+          type: boolean
+        reviewedByAdmin:
+          type: boolean
+        reviewedBy:
+          $ref: '#/components/schemas/ObjectId'
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    UserFormMultipart:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [admin, supervisor, teacher, student, parent]
         status:
           type: string
-        studentConfirmed:
-          type: boolean
-        teacherConfirmed:
-          type: boolean
-        editReason:
+          enum: [pending_approval, active, suspended, banned]
+        country:
           type: string
-      additionalProperties: false
-    AttendanceMonitorRequest:
-      type: object
-      properties:
         timezone:
           type: string
-          default: Africa/Cairo
-        monthlyAbsenceLimit:
-          type: integer
-          minimum: 0
-          maximum: 31
-          default: 2
-      additionalProperties: false
-    WebhookEvent:
-      type: object
-      description: LiveKit webhook JSON event. Signature is carried in the Authorization header.
-      additionalProperties: true
-    LiveKitTokenRequest:
-      type: object
-      properties:
-        ttlSeconds:
-          type: integer
-          minimum: 60
-          maximum: 3600
-          default: 3600
-      additionalProperties: false
-    AiBindRequest:
-      type: object
-      required:
-      - classId
-      properties:
-        classId:
+        avatar:
           type: string
-        audioStt:
-          type: boolean
-          default: true
-        cameraOcr:
-          type: boolean
-          default: true
-      additionalProperties: false
-    AiAnalyzeRequest:
-      type: object
-      properties:
-        classId:
-          type: string
-        userId:
-          type: string
-        conversationId:
-          type: string
-        transcript:
-          type: string
-        extractedText:
-          type: string
-        audioBase64:
-          type: string
-          maxLength: 8388608
-        imageBase64:
-          type: string
-          maxLength: 8388608
-        audioMimeType:
-          type: string
-        imageMimeType:
-          type: string
-        trackType:
-          type: string
-        trackSource:
-          type: string
-        autoBanAccount:
-          type: boolean
-          default: true
-      additionalProperties: false
-    RenewSubscriptionRequest:
-      type: object
-      required:
-      - studentId
-      - creditsToAdd
-      properties:
-        studentId:
-          type: string
-        daysToAdd:
-          type: integer
-          minimum: 1
-          maximum: 365
-          default: 30
-        creditsToAdd:
-          type: integer
-          minimum: 1
-          maximum: 500
-        planCode:
-          type: string
-        autoRenew:
-          type: boolean
-        idempotencyKey:
-          type: string
-        reason:
-          type: string
-      additionalProperties: false
-    AdjustCreditsRequest:
-      type: object
-      required:
-      - studentId
-      - creditsDelta
-      properties:
-        studentId:
-          type: string
-        classSessionId:
-          type: string
-          nullable: true
-        entryType:
-          type: string
-          enum:
-          - grant
-          - deduct
-          - refund
-          - adjust
-        creditsDelta:
-          type: integer
-          minimum: -500
-          maximum: 500
-          not:
-            const: 0
-        idempotencyKey:
-          type: string
-        reason:
-          type: string
-      additionalProperties: false
-    RenewSessionRequest:
-      type: object
-      required:
-      - classSessionId
-      properties:
-        classSessionId:
-          type: string
-        extendMinutes:
-          type: integer
-          minimum: -120
-          maximum: 240
-          default: 30
-      additionalProperties: false
-    GenericObject:
-      type: object
-      additionalProperties: true
-    ApiResponse:
-      type: object
-      properties:
-        message:
-          type: string
-        data: {}
-        meta:
-          type: object
-      additionalProperties: true
-    ErrorResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-          example: false
-        message:
-          type: string
-        statusCode:
-          type: integer
-      additionalProperties: true
-  responses:
-    BadRequest:
-      description: Invalid request or malformed payload.
-      content:
-        application/json:
+          format: binary
+          description: ملف صورة يرفع عبر Cloudinary (hm_academy/avatars)
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: فحص حالة السيرفر
+      description: >
+        **يأخذ:** لا شيء.
+        **يرجع (200):** حالة التشغيل الحالية مع طابع زمني ISO.
+      security: []
+      responses:
+        '200':
+          description: الخدمة تعمل بشكل طبيعي
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: OK
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: تسجيل الدخول بالبريد وكلمة المرور
+      description: >
+        **يأخذ:** `email`, `password`.
+        **يرجع (200):** `accessToken` داخل `data` + ضبط HttpOnly Cookie باسم `refreshToken` + بيانات المستخدم الأساسية.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: تم تسجيل الدخول بنجاح
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          accessToken:
+                            type: string
+                          _id:
+                            $ref: '#/components/schemas/ObjectId'
+                          fullName:
+                            type: string
+                          email:
+                            type: string
+                          role:
+                            type: string
+                          status:
+                            type: string
+                          isVerified:
+                            type: boolean
+        '401':
+          description: بيانات الدخول غير صحيحة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: الحساب محظور أو موقوف أو بانتظار الموافقة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/googlelogin:
+    post:
+      tags: [Auth]
+      summary: تسجيل الدخول عبر Google OAuth
+      description: >
+        **يأخذ:** `idToken` (وفي وضع التطوير فقط يمكن تمرير `bypassGoogle` مع `email`).
+        **يرجع (200):** إما `accessToken` و`refreshToken` cookie إذا كان الحساب نشطاً، أو بيانات الحساب بحالة `pending_approval` عند الإنشاء الأول.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                idToken:
+                  type: string
+                bypassGoogle:
+                  type: boolean
+                email:
+                  type: string
+                  format: email
+                fullName:
+                  type: string
+                googleId:
+                  type: string
+      responses:
+        '200':
+          description: تم التحقق من Google بنجاح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401':
+          description: توكن Google غير صالح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: البريد مرتبط بحساب Google آخر
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/register/send-otp:
+    post:
+      tags: [Auth]
+      summary: إرسال رمز OTP لتفعيل التسجيل
+      description: >
+        **يأخذ:** `fullName` (اختياري)، `email`، `password`.
+        **يرجع (200):** تأكيد إرسال OTP مع `email`, `fullName`, `isVerified: false`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                fullName:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: تم إرسال OTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '409':
+          description: المستخدم موجود بالفعل
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/register/verify-otp:
+    post:
+      tags: [Auth]
+      summary: التحقق من OTP وإنشاء الحساب بحالة pending_approval
+      description: >
+        **يأخذ:** `email`, `otp`.
+        **يرجع (201):** بيانات المستخدم الجديد (`status: pending_approval`, `isVerified: true`) وإشعار الأدمن.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp]
+              properties:
+                email:
+                  type: string
+                  format: email
+                otp:
+                  type: string
+      responses:
+        '201':
+          description: تم إنشاء الحساب بانتظار الموافقة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: OTP غير صالح أو منتهي
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/forgotpassword/send-otp:
+    post:
+      tags: [Auth]
+      summary: إرسال رمز OTP لاستعادة كلمة المرور
+      description: >
+        **يأخذ:** `email`.
+        **يرجع (200):** رسالة تأكيد موحدة (لا تكشف وجود الحساب).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: تم إرسال طلب الاستعادة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /auth/forgotpassword/verify-otp:
+    post:
+      tags: [Auth]
+      summary: التحقق من OTP وتعيين كلمة مرور جديدة
+      description: >
+        **يأخذ:** `email`, `otp`, `newPassword`.
+        **يرجع (200):** إلغاء الجلسات السابقة وإصدار `accessToken` جديد + ضبط `refreshToken` cookie.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, otp, newPassword]
+              properties:
+                email:
+                  type: string
+                  format: email
+                otp:
+                  type: string
+                newPassword:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: تم تغيير كلمة المرور بنجاح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: تسجيل الخروج من الجلسة الحالية
+      description: >
+        **يأخذ:** `refreshToken` cookie.
+        **يرجع (200):** تأكيد إبطال الجلسة ومسح الكوكي.
+      security:
+        - bearerAuth: []
+        - refreshCookieAuth: []
+      responses:
+        '200':
+          description: تم تسجيل الخروج
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /auth/logout-all:
+    post:
+      tags: [Auth]
+      summary: تسجيل الخروج من جميع الأجهزة
+      description: >
+        **يأخذ:** Bearer token.
+        **يرجع (200):** تأكيد إبطال كل جلسات المستخدم.
+      responses:
+        '200':
+          description: تم تسجيل الخروج من كل الأجهزة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: تجديد Access Token عبر Refresh Token Rotation
+      description: >
+        **يأخذ:** `refreshToken` cookie.
+        **يرجع (200):** `accessToken` جديد + `refreshToken` cookie محدّث.
+      security:
+        - refreshCookieAuth: []
+      responses:
+        '200':
+          description: تم تجديد التوكن
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          accessToken:
+                            type: string
+        '401':
+          description: Refresh token مفقود أو منتهي
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/sessions:
+    get:
+      tags: [Auth]
+      summary: عرض الجلسات النشطة للمستخدم
+      description: >
+        **يأخذ:** Bearer token.
+        **يرجع (200):** قائمة `AuthSession[]` في `data`.
+      responses:
+        '200':
+          description: قائمة الجلسات النشطة
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AuthSession'
+
+  /auth/sessions/{sessionId}:
+    delete:
+      tags: [Auth]
+      summary: إبطال جلسة محددة
+      description: >
+        **يأخذ:** `sessionId` في المسار.
+        **يرجع (200):** تأكيد إبطال الجلسة.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
-    Unauthorized:
-      description: Missing, invalid or expired authentication.
-      content:
-        application/json:
+            type: string
+      responses:
+        '200':
+          description: تم إبطال الجلسة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /users/me:
+    get:
+      tags: [Users]
+      summary: جلب الملف الشخصي للمستخدم الحالي
+      description: >
+        **يأخذ:** Bearer token.
+        **يرجع (200):** كائن `User` الكامل في `data`.
+      responses:
+        '200':
+          description: بيانات المستخدم الحالي
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+    patch:
+      tags: [Users]
+      summary: تحديث الملف الشخصي للمستخدم الحالي
+      description: >
+        **يأخذ:** `multipart/form-data` مع حقول `fullName`, `phone`, `country`, `timezone`, `avatar` (ملف صورة)، أو بيانات الدور المسموح بها.
+        **يرجع (200):** كائن `User` بعد التحديث.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserFormMultipart'
+      responses:
+        '200':
+          description: تم تحديث الملف الشخصي
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+
+  /users/my-children:
+    get:
+      tags: [Users]
+      summary: جلب حسابات الأبناء المرتبطة بولي الأمر
+      description: >
+        **يأخذ:** Bearer token (دور `parent`).
+        **يرجع (200):** مصفوفة الطلاب المرتبطين في `data`.
+      responses:
+        '200':
+          description: قائمة الأبناء
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/User'
+
+  /users:
+    get:
+      tags: [Users]
+      summary: قائمة المستخدمين (Cursor Pagination)
+      description: >
+        **يأخذ:** Query (`role`, `status`, `country`, `search`, `limit`, `lastId`). المشرف (`supervisor`) لا يرى أولياء الأمور.
+        **يرجع (200):** `data: User[]` و`meta.pagination`.
+      parameters:
+        - name: role
+          in: query
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
-    Forbidden:
-      description: Authenticated user lacks permission or account is not approved/active.
-      content:
-        application/json:
+            type: string
+            enum: [admin, supervisor, teacher, student, parent]
+        - name: status
+          in: query
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
-    NotFound:
-      description: Requested resource was not found.
-      content:
-        application/json:
+            type: string
+            enum: [pending_approval, active, suspended, banned]
+        - name: country
+          in: query
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
-    Conflict:
-      description: Resource state conflicts with the requested operation.
-      content:
-        application/json:
+            type: string
+        - name: search
+          in: query
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
-    ValidationError:
-      description: Joi validation failed.
-      content:
-        application/json:
+            type: string
+        - name: limit
+          in: query
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
-    ServerError:
-      description: Unexpected server error.
-      content:
-        application/json:
+            type: integer
+        - name: lastId
+          in: query
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: قائمة المستخدمين
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/User'
+
+  /users/add:
+    post:
+      tags: [Users]
+      summary: إنشاء مستخدم جديد بواسطة الأدمن
+      description: >
+        **يأخذ:** `multipart/form-data` (`fullName`, `email`, `password`, `role`, `status`, `country`, `timezone`, `avatar`).
+        **يرجع (201):** كائن `User` المنشأ.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserFormMultipart'
+      responses:
+        '201':
+          description: تم إنشاء المستخدم
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+
+  /users/{id}:
+    get:
+      tags: [Users]
+      summary: جلب مستخدم بالمعرف
+      description: >
+        **يأخذ:** `id` في المسار.
+        **يرجع (200):** كائن `User` (بدون `password`).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: بيانات المستخدم
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+    patch:
+      tags: [Users]
+      summary: تعديل مستخدم بواسطة الأدمن
+      description: >
+        **يأخذ:** `id` في المسار + `multipart/form-data` للحقول المراد تعديلها.
+        **يرجع (200):** كائن `User` المحدّث.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserFormMultipart'
+      responses:
+        '200':
+          description: تم تحديث المستخدم
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+
+  /users/{id}/approve:
+    post:
+      tags: [Users]
+      summary: اعتماد وتفعيل حساب مستخدم
+      description: >
+        **يأخذ:** `id` في المسار.
+        **يرجع (200):** كائن `User` بعد تفعيله (`status: active`, `isVerified: true`).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم اعتماد الحساب
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+
+  /users/{id}/unban:
+    post:
+      tags: [Users]
+      summary: رفع الحظر عن مستخدم
+      description: >
+        **يأخذ:** `id` في المسار + `reason` اختياري.
+        **يرجع (200):** كائن `User` بعد رفع الحظر.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: تم رفع الحظر
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+
+  /chats/conversations:
+    get:
+      tags: [Chats & Moderation]
+      summary: جلب محادثات المستخدم الحالي
+      description: >
+        **يأخذ:** Query (`type`, `search`, `limit`, `lastId`).
+        **يرجع (200):** `data: Conversation[]` و`meta.pagination`.
+      responses:
+        '200':
+          description: قائمة المحادثات
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Conversation'
+
+  /chats/conversations/system/sync:
+    post:
+      tags: [Chats & Moderation]
+      summary: مزامنة مجموعات النظام للمشرفين والمعلمين مع الأدمن
+      description: >
+        **يأخذ:** صلاحية `admin`.
+        **يرجع (200):** `adminSupervisorGroup` و`adminTeachersGroup`.
+      responses:
+        '200':
+          description: تمت المزامنة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /chats/conversations/{id}/participants:
+    post:
+      tags: [Chats & Moderation]
+      summary: إضافة مشارك إلى محادثة
+      description: >
+        **يأخذ:** `id` + `{ userId, role? }`.
+        **يرجع (200):** كائن `Conversation` المحدّث و`meta.alreadyExists`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId:
+                  $ref: '#/components/schemas/ObjectId'
+                role:
+                  type: string
+                  enum: [admin_owner, supervisor, teacher, student, parent]
+      responses:
+        '200':
+          description: تم تحديث المشاركين
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /chats/conversations/{id}/messages:
+    get:
+      tags: [Chats & Moderation]
+      summary: جلب رسائل محادثة
+      description: >
+        **يأخذ:** `id` + Query (`search`, `limit`, `lastId`).
+        **يرجع (200):** `data: Message[]` مفلترة حسب صلاحية المشاهد و`meta.pagination`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: قائمة الرسائل
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Message'
+    post:
+      tags: [Chats & Moderation]
+      summary: إرسال أو تعديل رسالة في محادثة
+      description: >
+        **يأخذ:** `body`, `messageType`, `voiceRecord`, `voiceTranscript`, `voiceDurationSec` (و`messageId` اختياري للتعديل).
+        **يرجع (201):** الرسالة الجديدة عند الإرسال، أو `(200)` الرسالة المعدّلة.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                messageId:
+                  $ref: '#/components/schemas/ObjectId'
+                body:
+                  type: string
+                  maxLength: 4000
+                messageType:
+                  type: string
+                  enum: [text, image, audio, video, system]
+                voiceRecord:
+                  type: object
+                  nullable: true
+                voiceTranscript:
+                  type: string
+                  maxLength: 10000
+                voiceDurationSec:
+                  type: number
+      responses:
+        '200':
+          description: تم تعديل الرسالة
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Message'
+        '201':
+          description: تم إرسال الرسالة
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Message'
+        '403':
+          description: الرسالة مخالفة لسياسة التواصل الخارجي وتم تصعيدها للإشراف
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /chats/conversations/{id}/seen:
+    post:
+      tags: [Chats & Moderation]
+      summary: تعليم الرسائل كمقروءة
+      description: >
+        **يأخذ:** `messageIds` (اختياري).
+        **يرجع (200):** `conversationId`, `seenByUserId`, `seenAt`, `messageIds`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                messageIds:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم تحديث حالة القراءة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /chats/conversations/{id}/messages/{messageId}:
+    delete:
+      tags: [Chats & Moderation]
+      summary: حذف رسالة (لي أو للجميع)
+      description: >
+        **يأخذ:** `scope` (`for_me` أو `for_everyone`).
+        **يرجع (200):** تفاصيل الحذف و`messageId`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scope:
+                  type: string
+                  enum: [for_me, for_everyone]
+                  default: for_me
+      responses:
+        '200':
+          description: تم حذف الرسالة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /chats/moderation/incidents:
+    get:
+      tags: [Chats & Moderation]
+      summary: قائمة بلاغات ومخالفات الإشراف
+      description: >
+        **يأخذ:** Query (`userId`, `source`, `actionTaken`, `reviewedByAdmin`, `limit`, `lastId`).
+        **يرجع (200):** `data: ModerationIncident[]` و`meta.pagination`.
+      responses:
+        '200':
+          description: قائمة المخالفات
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ModerationIncident'
+
+  /chats/moderation/incidents/{id}/review:
+    patch:
+      tags: [Chats & Moderation]
+      summary: تحديث حالة مراجعة مخالفة
+      description: >
+        **يأخذ:** `reviewedByAdmin` (boolean).
+        **يرجع (200):** كائن `ModerationIncident` المحدّث.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reviewedByAdmin]
+              properties:
+                reviewedByAdmin:
+                  type: boolean
+      responses:
+        '200':
+          description: تم تحديث حالة المراجعة
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/ModerationIncident'
+
+  /chats/moderation/unban/{userId}:
+    post:
+      tags: [Chats & Moderation]
+      summary: رفع الحظر عن مستخدم من الإشراف
+      description: >
+        **يأخذ:** `userId` في المسار.
+        **يرجع (200):** `{ _id, status: "active" }`.
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم رفع الحظر
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /academicEngagement/courses:
+    get:
+      tags: [Academic Engagement]
+      summary: قائمة الكورسات
+      description: >
+        **يأخذ:** Query (`type`, `isActive`, `search`, `limit`, `lastId`).
+        **يرجع (200):** `data: Course[]` و`meta.pagination`.
+      responses:
+        '200':
+          description: قائمة الكورسات
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Course'
+    post:
+      tags: [Academic Engagement]
+      summary: إنشاء كورس جديد
+      description: >
+        **يأخذ:** `title`, `type`, `categories`, `description`, `isActive`.
+        **يرجع (201):** كائن `Course` المنشأ.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, type]
+              properties:
+                title:
+                  type: string
+                type:
+                  type: string
+                categories:
+                  type: array
+                  items:
+                    type: string
+                description:
+                  type: string
+                isActive:
+                  type: boolean
+                  default: true
+      responses:
+        '201':
+          description: تم إنشاء الكورس
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Course'
+
+  /academicEngagement/courses/{id}:
+    patch:
+      tags: [Academic Engagement]
+      summary: تعديل كورس
+      description: >
+        **يأخذ:** `id` + حقول التعديل.
+        **يرجع (200):** كائن `Course` المحدّث.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                type:
+                  type: string
+                categories:
+                  type: array
+                  items:
+                    type: string
+                description:
+                  type: string
+                isActive:
+                  type: boolean
+      responses:
+        '200':
+          description: تم تحديث الكورس
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Course'
+
+  /academicEngagement/materials:
+    get:
+      tags: [Academic Engagement]
+      summary: قائمة المواد التعليمية
+      description: >
+        **يأخذ:** Query (`courseId`, `category`, `gradeLevel`, `kind`, `isActive`, `search`, `limit`, `lastId`).
+        **يرجع (200):** `data: Material[]` و`meta.pagination`.
+      responses:
+        '200':
+          description: قائمة المواد
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Material'
+    post:
+      tags: [Academic Engagement]
+      summary: إضافة مادة تعليمية
+      description: >
+        **يأخذ:** في الإنتاج يشترط `multipart/form-data` (`file[]`, `courseId`, `category`, `gradeLevel`, `title`, `kind`, `url?`, `urls?`).
+        **يرجع (201):** كائن `Material` المنشأ.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [courseId, category, gradeLevel, title, kind]
+              properties:
+                courseId:
+                  $ref: '#/components/schemas/ObjectId'
+                category:
+                  type: string
+                gradeLevel:
+                  type: string
+                title:
+                  type: string
+                kind:
+                  type: string
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                url:
+                  type: string
+                  format: uri
+                urls:
+                  type: array
+                  items:
+                    type: string
+                    format: uri
+                isActive:
+                  type: boolean
+      responses:
+        '201':
+          description: تم إنشاء المادة
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Material'
+
+  /academicEngagement/materials/{id}:
+    patch:
+      tags: [Academic Engagement]
+      summary: تعديل مادة تعليمية
+      description: >
+        **يأخذ:** `id` + `multipart/form-data` في الإنتاج.
+        **يرجع (200):** كائن `Material` المحدّث.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                category:
+                  type: string
+                gradeLevel:
+                  type: string
+                kind:
+                  type: string
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                isActive:
+                  type: boolean
+      responses:
+        '200':
+          description: تم تحديث المادة
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Material'
+
+  /academicEngagement/evaluations:
+    get:
+      tags: [Academic Engagement]
+      summary: قائمة التقييمات
+      description: >
+        **يأخذ:** Query (`evaluationType`, `targetUserId`, `reviewerId`, `classSessionId`, `isVisible`, `limit`, `lastId`).
+        **يرجع (200):** `data: Evaluation[]` و`meta.pagination`.
+      responses:
+        '200':
+          description: قائمة التقييمات
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Evaluation'
+    post:
+      tags: [Academic Engagement]
+      summary: إنشاء أو تحديث تقييم
+      description: >
+        **يأخذ:** `evaluationType`, `targetUserId`, `classSessionId?`, `rating?`, `criteria?`, `comment?`, `isVisible?`.
+        **يرجع (201):** عند الإنشاء الجديد، أو `(200)` عند التحديث.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [evaluationType, targetUserId]
+              properties:
+                evaluationType:
+                  type: string
+                  enum: [teacher_rating, student_evaluation]
+                targetUserId:
+                  $ref: '#/components/schemas/ObjectId'
+                classSessionId:
+                  $ref: '#/components/schemas/ObjectId'
+                  nullable: true
+                rating:
+                  type: number
+                  minimum: 1
+                  maximum: 5
+                criteria:
+                  type: object
+                  additionalProperties: true
+                comment:
+                  type: string
+                isVisible:
+                  type: boolean
+      responses:
+        '200':
+          description: تم تحديث التقييم
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Evaluation'
+        '201':
+          description: تم إضافة التقييم
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        $ref: '#/components/schemas/Evaluation'
+
+  /academicEngagement/favorites:
+    get:
+      tags: [Academic Engagement]
+      summary: قائمة المفضلة
+      description: >
+        **يأخذ:** Query (`favoriteType`, `targetUserId`, `limit`, `lastId`).
+        **يرجع (200):** `data: Favorite[]` و`meta.pagination`.
+      responses:
+        '200':
+          description: قائمة المفضلة
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Favorite'
+
+  /academicEngagement/favorites/toggle:
+    post:
+      tags: [Academic Engagement]
+      summary: إضافة أو إزالة عنصر من المفضلة
+      description: >
+        **يأخذ:** `targetUserId`, `favoriteType`, `note?`.
+        **يرجع (200):** `{ isFavorite: true, favorite }` أو `{ isFavorite: false, removedId, targetUserId, favoriteType }`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetUserId, favoriteType]
+              properties:
+                targetUserId:
+                  $ref: '#/components/schemas/ObjectId'
+                favoriteType:
+                  type: string
+                  enum: [favorite_teacher, favorite_student]
+                note:
+                  type: string
+      responses:
+        '200':
+          description: تم تبديل حالة المفضلة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /scheduleAttendance/groups:
+    get:
+      tags: [Schedule & Attendance]
+      summary: قائمة المجموعات
+      description: >
+        **يأخذ:** Query (`courseId`, `teacherId`, `groupType`, `status`, `limit`, `lastId`).
+        **يرجع (200):** `data: Group[]` و`meta.pagination`.
+      responses:
+        '200':
+          description: قائمة المجموعات
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Group'
+    post:
+      tags: [Schedule & Attendance]
+      summary: إنشاء أو تحديث مجموعة ومزامنة محادثتها
+      description: >
+        **يأخذ:** `name`, `groupType`, `courseId`, `teacherId`, `studentIds?`, `addStudentIds?`, `removeStudentIds?`, `recurringSchedule?`.
+        **يرجع (201):** عند الإنشاء الجديد، أو `(200)` عند التحديث.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, groupType, courseId, teacherId]
+              properties:
+                name:
+                  type: string
+                groupType:
+                  type: string
+                  enum: [private, group]
+                courseId:
+                  $ref: '#/components/schemas/ObjectId'
+                gradeLevel:
+                  type: string
+                teacherId:
+                  $ref: '#/components/schemas/ObjectId'
+                studentIds:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ObjectId'
+                addStudentIds:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ObjectId'
+                removeStudentIds:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ObjectId'
+                daysPerWeek:
+                  type: integer
+                status:
+                  type: string
+                  enum: [active, archived]
+      responses:
+        '200':
+          description: تم تحديث المجموعة ومزامنتها
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: تم إنشاء المجموعة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /scheduleAttendance/sessions:
+    get:
+      tags: [Schedule & Attendance]
+      summary: قائمة الحصص
+      description: >
+        **يأخذ:** Query (`courseId`, `groupId`, `teacherId`, `classType`, `status`, `limit`, `lastId`).
+        **يرجع (200):** `data: ClassSession[]` و`meta.pagination`.
+      responses:
+        '200':
+          description: قائمة الحصص
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ClassSession'
+    post:
+      tags: [Schedule & Attendance]
+      summary: إنشاء أو تحديث حصة وجدولة التذكيرات والمراقبة
+      description: >
+        **يأخذ:** `classType`, `courseId`, `teacherId`, `startAt`, `endAt?`, `durationMinutes?`, `studentIds?`, `groupId?`, `isMakeup?`, `lessonTopic?`.
+        **يرجع (201):** عند الإنشاء الجديد، أو `(200)` عند التحديث.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [classType, courseId, teacherId, startAt]
+              properties:
+                classCode:
+                  type: string
+                classType:
+                  type: string
+                  enum: [private, group]
+                courseId:
+                  $ref: '#/components/schemas/ObjectId'
+                groupId:
+                  $ref: '#/components/schemas/ObjectId'
+                  nullable: true
+                teacherId:
+                  $ref: '#/components/schemas/ObjectId'
+                studentIds:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ObjectId'
+                startAt:
+                  type: string
+                  format: date-time
+                endAt:
+                  type: string
+                  format: date-time
+                durationMinutes:
+                  type: integer
+                  minimum: 15
+                isMakeup:
+                  type: boolean
+                lessonTopic:
+                  type: string
+                notes:
+                  type: string
+      responses:
+        '200':
+          description: تم تحديث الحصة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: تم إنشاء الحصة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '409':
+          description: تعارض في موعد المعلم
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /scheduleAttendance/sessions/{id}:
+    delete:
+      tags: [Schedule & Attendance]
+      summary: حذف حصة نهائياً واسترجاع الكريدت المخصوم
+      description: >
+        **يأخذ:** `id` في المسار.
+        **يرجع (200):** `{ deletedSessionId, classCode, refundedStudentsCount, refundedStudentIds }`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم حذف الحصة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /scheduleAttendance/sessions/{id}/start:
+    post:
+      tags: [Schedule & Attendance]
+      summary: بدء الحصة وتجهيز غرفة LiveKit وتشغيل المؤقت
+      description: >
+        **يأخذ:** `id` في المسار.
+        **يرجع (200):** `{ alreadyStarted, session, timer }`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم بدء الحصة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /scheduleAttendance/sessions/{id}/join:
+    post:
+      tags: [Schedule & Attendance]
+      summary: إصدار توكن دخول الحصة (تسجيل الحضور يتم عبر webhook)
+      description: >
+        **يأخذ:** `id` في المسار.
+        **يرجع (200):** بيانات توكن LiveKit مع `attendanceRecorded: false` و`attendanceSource: "livekit_webhook"`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم إصدار التوكن
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /scheduleAttendance/sessions/{id}/leave:
+    post:
+      tags: [Schedule & Attendance]
+      summary: تأكيد طلب المغادرة (تحديث وقت الخروج يتم عبر webhook)
+      description: >
+        **يأخذ:** `id` في المسار.
+        **يرجع (200):** `{ classId, userId, attendanceUpdated: false, attendanceSource: "livekit_webhook" }`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم إشعار المغادرة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /scheduleAttendance/attendance:
+    post:
+      tags: [Schedule & Attendance]
+      summary: تسجيل أو تعديل سجل حضور طالب يدوياً
+      description: >
+        **يأخذ:** `classId`, `studentId`, `status?`, `studentConfirmed?`, `teacherConfirmed?`, `studentJoinedAt?`, `teacherJoinedAt?`, `editReason?`.
+        **يرجع (200):** `{ record: Attendance, previousStatus }`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [classId, studentId]
+              properties:
+                classId:
+                  $ref: '#/components/schemas/ObjectId'
+                studentId:
+                  $ref: '#/components/schemas/ObjectId'
+                attendanceSource:
+                  type: string
+                  enum: [system_auto, zoom_report, manual_teacher, manual_admin]
+                status:
+                  type: string
+                  enum: [present, late, absent, excused]
+                studentConfirmed:
+                  type: boolean
+                teacherConfirmed:
+                  type: boolean
+                studentJoinedAt:
+                  type: string
+                  format: date-time
+                  nullable: true
+                teacherJoinedAt:
+                  type: string
+                  format: date-time
+                  nullable: true
+                isAbsent:
+                  type: boolean
+                monthlyAbsenceLimit:
+                  type: integer
+                editReason:
+                  type: string
+                  nullable: true
+      responses:
+        '200':
+          description: تم حفظ سجل الحضور
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /scheduleAttendance/attendance/monitor/run:
+    post:
+      tags: [Schedule & Attendance]
+      summary: تشغيل مراقب الحضور والغياب يدوياً
+      description: >
+        **يأخذ:** `timezone?`, `monthlyAbsenceLimit?`.
+        **يرجع (200):** `{ overdueSessionsCount, endedSessionsCount }`.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                timezone:
+                  type: string
+                  default: Africa/Cairo
+                monthlyAbsenceLimit:
+                  type: integer
+                  minimum: 0
+                  maximum: 31
+                  default: 2
+      responses:
+        '200':
+          description: تم تشغيل المراقب
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /livekit/webhook:
+    post:
+      tags: [LiveKit & Recording]
+      summary: استقبال أحداث LiveKit الموقعة
+      description: >
+        **يأخذ:** حمولة حدث LiveKit الموقعة في `Authorization` (`room_started`, `room_finished`, `participant_joined`, `participant_left`, `track_published`, `egress_started`, `egress_ended`, `egress_failed`).
+        **يرجع (200):** نتيجة معالجة الحدث.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event]
+              properties:
+                event:
+                  type: string
+                room:
+                  type: object
+                participant:
+                  type: object
+                track:
+                  type: object
+                egressInfo:
+                  type: object
+      responses:
+        '200':
+          description: تمت معالجة الحدث
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401':
+          description: توقيع Webhook غير صالح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /livekit/rooms/{sessionId}/provision:
+    post:
+      tags: [LiveKit & Recording]
+      summary: إنشاء أو تأكيد غرفة LiveKit للحصة
+      description: >
+        **يأخذ:** `sessionId` في المسار.
+        **يرجع (200):** `{ session: ClassSession }`.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم تجهيز الغرفة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /livekit/sessions/{sessionId}/token:
+    post:
+      tags: [LiveKit & Recording]
+      summary: إصدار توكن دخول LiveKit لمشارك
+      description: >
+        **يأخذ:** `ttlSeconds` (60 إلى 3600).
+        **يرجع (200):** `{ classId, token, roomName, url, ... }`.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                ttlSeconds:
+                  type: integer
+                  minimum: 60
+                  maximum: 3600
+      responses:
+        '200':
+          description: تم إصدار التوكن
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /livekit/sessions/{sessionId}/recording/start:
+    post:
+      tags: [LiveKit & Recording]
+      summary: بدء تسجيل الحصة عبر Egress
+      description: >
+        **يأخذ:** `sessionId` في المسار.
+        **يرجع (200):** `{ classId, recordingStatus, recordingEgressId, recordingStorage }`.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم بدء التسجيل
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /livekit/sessions/{sessionId}/recording/stop:
+    post:
+      tags: [LiveKit & Recording]
+      summary: إيقاف تسجيل الحصة
+      description: >
+        **يأخذ:** `sessionId` في المسار.
+        **يرجع (200):** `{ classId, recordingStatus, recordingEgressId }`.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم طلب إيقاف التسجيل
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /ai/bind:
+    post:
+      tags: [Live AI Monitoring]
+      summary: ربط وتفعيل المراقبة بالذكاء الاصطناعي لحصة
+      description: >
+        **يأخذ:** `classId`, `audioStt` (default true), `cameraOcr` (default true).
+        **يرجع (200):** `{ classId, roomName, aiMonitoring }`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [classId]
+              properties:
+                classId:
+                  $ref: '#/components/schemas/ObjectId'
+                audioStt:
+                  type: boolean
+                  default: true
+                cameraOcr:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: تم تفعيل المراقبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /ai/analyze:
+    post:
+      tags: [Live AI Monitoring]
+      summary: تحليل مقطع صوتي أو صورة أو نص فوراً
+      description: >
+        **يأخذ:** `classId`, `userId`, `conversationId?`, `transcript?`, `extractedText?`, `audioBase64?`, `imageBase64?`, `autoBanAccount?`.
+        **يرجع (200):** `{ classId, userId, flagged, audioAnalysis, cameraAnalysis, externalProviderCalled }`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [classId, userId]
+              properties:
+                classId:
+                  $ref: '#/components/schemas/ObjectId'
+                userId:
+                  $ref: '#/components/schemas/ObjectId'
+                conversationId:
+                  $ref: '#/components/schemas/ObjectId'
+                  nullable: true
+                transcript:
+                  type: string
+                  maxLength: 10000
+                extractedText:
+                  type: string
+                  maxLength: 10000
+                audioBase64:
+                  type: string
+                  nullable: true
+                imageBase64:
+                  type: string
+                  nullable: true
+                audioMimeType:
+                  type: string
+                  default: audio/webm
+                imageMimeType:
+                  type: string
+                  default: image/jpeg
+                autoBanAccount:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: تم التحليل
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /ai/stream/ingest:
+    post:
+      tags: [Live AI Monitoring]
+      summary: إدخال مقطع بث مباشر في طابور BullMQ
+      description: >
+        **يأخذ:** نفس حمولة التحليل (`classId`, `userId`, وسائط/نصوص).
+        **يرجع (200):** `{ queued: true, jobId, classId, userId }`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [classId, userId]
+              properties:
+                classId:
+                  $ref: '#/components/schemas/ObjectId'
+                userId:
+                  $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: تم إدراج المقطع في الطابور
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /subscriptions/balance:
+    get:
+      tags: [Subscriptions]
+      summary: جلب رصيد الاشتراك وسجل الحركات (Ledger)
+      description: >
+        **يأخذ:** `studentId` (مطلوب لـ `parent` و`admin`؛ تلقائي للطالب)، مع `entryType`, `limit`, `lastId`.
+        **يرجع (200):** `{ studentId, fullName, status, subscription, ledger: SubscriptionLedger[], pagination }`.
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+        - name: entryType
+          in: query
+          schema:
+            type: string
+            enum: [grant, renew, deduct, refund, adjust]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: lastId
+          in: query
+          schema:
+            $ref: '#/components/schemas/ObjectId'
+      responses:
+        '200':
+          description: رصيد الاشتراك والسجل
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /subscriptions/renew:
+    post:
+      tags: [Subscriptions]
+      summary: تجديد اشتراك طالب وإضافة كريدت
+      description: >
+        **يأخذ:** `Idempotency-Key` (اختياري) + `{ studentId, creditsToAdd, daysToAdd?, planCode?, autoRenew?, reason? }`.
+        **يرجع (200):** نتيجة التجديد وحالة الاشتراك الجديدة.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [studentId, creditsToAdd]
+              properties:
+                studentId:
+                  $ref: '#/components/schemas/ObjectId'
+                daysToAdd:
+                  type: integer
+                  minimum: 1
+                  maximum: 365
+                  default: 30
+                creditsToAdd:
+                  type: integer
+                  minimum: 1
+                  maximum: 500
+                planCode:
+                  type: string
+                  default: standard_monthly
+                autoRenew:
+                  type: boolean
+                idempotencyKey:
+                  type: string
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: تم تجديد الاشتراك
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /subscriptions/credits/adjust:
+    post:
+      tags: [Subscriptions]
+      summary: تعديل رصيد حصص طالب (إضافة/خصم/استرجاع)
+      description: >
+        **يأخذ:** `Idempotency-Key` (اختياري) + `{ studentId, creditsDelta, classSessionId?, entryType?, reason? }`.
+        **يرجع (200):** تفاصيل الرصيد والحركة الجديدة.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [studentId, creditsDelta]
+              properties:
+                studentId:
+                  $ref: '#/components/schemas/ObjectId'
+                classSessionId:
+                  $ref: '#/components/schemas/ObjectId'
+                  nullable: true
+                entryType:
+                  type: string
+                  enum: [grant, deduct, refund, adjust]
+                creditsDelta:
+                  type: integer
+                  minimum: -500
+                  maximum: 500
+                idempotencyKey:
+                  type: string
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: تم تعديل الكريدت
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /subscriptions/sessions/renew:
+    post:
+      tags: [Subscriptions]
+      summary: تمديد أو تعديل نافذة حصة دراسية
+      description: >
+        **يأخذ:** `{ classSessionId, extendMinutes }`.
+        **يرجع (200):** بيانات الحصة بعد التحديث.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [classSessionId]
+              properties:
+                classSessionId:
+                  $ref: '#/components/schemas/ObjectId'
+                extendMinutes:
+                  type: integer
+                  minimum: -120
+                  maximum: 240
+                  default: 30
+      responses:
+        '200':
+          description: تم تحديث نافذة الحصة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
