@@ -81,7 +81,6 @@ export const kickParticipantForViolation = async ({
     { $addToSet: { moderationBannedUserIds: userId } },
   ).exec()
 
-   
   let removedFromRoom = false
   try {
     await removeLiveKitParticipant({ classSession, userId })

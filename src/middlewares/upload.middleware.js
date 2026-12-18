@@ -4,7 +4,7 @@ import multer from 'multer'
 import { HTTP_STATUS } from '../config/constants.js'
 import { AppError } from '../services/appError.js'
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024  
+const MAX_FILE_SIZE = 10 * 1024 * 1024
 const MAX_FILES = 5
 
 const ALLOWED_MIMES = new Set([
@@ -182,7 +182,7 @@ const getFiles = (req) => {
 const isMimeAllowedMatch = (requestedMime, detectedMime) => {
   if (detectedMime === requestedMime) return true
   const allowedSet = COMPATIBLE_MIMES[requestedMime]
-  return Boolean(  allowedSet?.has(detectedMime))
+  return Boolean(allowedSet?.has(detectedMime))
 }
 
 const verifyFile = async (file) => {

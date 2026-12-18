@@ -177,7 +177,7 @@ export const analyzeSessionMedia = async ({
     )
   }
 
-   const providerResult = await dispatchAiMediaHook({
+  const providerResult = await dispatchAiMediaHook({
     classId: String(session._id),
     userId: String(userId),
     audioBase64: shouldRunAudio ? audioBase64 : null,

@@ -166,7 +166,7 @@ export const registerChatHandlers = (io, socket) => {
         voiceDurationSec: Number(voiceDurationSec || 0),
       })
 
-       io.to(`chat:${conversationId}`).emit('new_message', message)
+      io.to(`chat:${conversationId}`).emit('new_message', message)
 
       return sendSuccess(callback, message)
     } catch (error) {

@@ -177,7 +177,7 @@ export const refreshTokens = async (schemaPayload) => {
   }
 
   if (session.refreshToken !== incomingRefreshToken) {
-     throw new AppError(
+    throw new AppError(
       'Refresh token has already been used. Please use the latest token.',
       HTTP_STATUS.UNAUTHORIZED,
     )
@@ -259,7 +259,7 @@ export const refreshTokens = async (schemaPayload) => {
     lastRefreshedAt: new Date().toISOString(),
   })
 
-   const rotateScript = `
+  const rotateScript = `
     local current = redis.call('GET', KEYS[1])
 
     if not current then
@@ -321,7 +321,7 @@ export const revokeSpecificSession = async (userId, sessionId) => {
   try {
     session = JSON.parse(sessionString)
   } catch {
-     await redisClient.unlink(sessionKey)
+    await redisClient.unlink(sessionKey)
 
     if (userId) {
       await redisClient.sRem(`user:${userId}:sessions`, sessionId)
@@ -392,7 +392,7 @@ export const getAllSessions = async (userId) => {
 
       sessions.push(safeSession)
     } catch {
-       await redisClient.unlink(sessionKeys[index])
+      await redisClient.unlink(sessionKeys[index])
       await redisClient.sRem(`user:${userId}:sessions`, sessionIds[index])
     }
   }

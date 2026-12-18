@@ -41,7 +41,7 @@ export const socketAuth = async (socket, next) => {
       return reject(next, 'Invalid token payload.')
     }
 
-     if (!redisClient.isReady) {
+    if (!redisClient.isReady) {
       return reject(next, 'Session service is temporarily unavailable.')
     }
 

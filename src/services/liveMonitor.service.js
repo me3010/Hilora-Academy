@@ -69,7 +69,6 @@ const evaluateAndEnforceContent = async ({
   let violation
 
   if (classId) {
-      
     violation = await kickParticipantForViolation({
       classId: String(classId),
       userId: String(userId),
