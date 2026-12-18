@@ -5,22 +5,21 @@ import compression from 'compression'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express from 'express'
+import mongoSanitize from 'express-mongo-sanitize'
 import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
 import hpp from 'hpp'
-import mongoSanitize from 'mongo-sanitize'
 import YAML from 'yamljs'
 import { corsOptions } from './config/corsOptions.js'
 import errorHandler from './middlewares/errorHandler.middleware.js'
 import notFoundHandler from './middlewares/notFoundHandler.middleware.js'
 import router from './routes/index.js'
 
-//////////////////////////////////////////////////////
-
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const app = express()
+app.set('trust proxy', 1)
 
 const openapiPath = path.resolve(__dirname, '..', 'openapi.yaml')
 const openapiDocument = fs.existsSync(openapiPath)
@@ -52,11 +51,7 @@ app.use(
   }),
 )
 app.use(
-  [
-    '/api/v1/livekit/webhook',
-
-    '/livekit/webhook',
-  ],
+  ['/api/v1/livekit/webhook', '/livekit/webhook'],
   liveKitWebhookRateLimiter,
 )
 app.use(apiRateLimiter)
@@ -72,13 +67,16 @@ app.use(
   }),
 )
 app.use(express.urlencoded({ extended: true }))
-app.use((req, _, next) => {
-  req.body = mongoSanitize(req.body)
+app.use((req, _res, next) => {
+  if (req.body && typeof req.body === 'object') {
+    mongoSanitize.sanitize(req.body)
+  }
+  if (req.params && typeof req.params === 'object') {
+    mongoSanitize.sanitize(req.params)
+  }
   next()
 })
-
 app.use(hpp())
-app.set('trust proxy', 1)
 
 if (openapiDocument) {
   app.get('/openapi.yaml', (_req, res) => {
@@ -124,7 +122,5 @@ if (openapiDocument) {
 app.use('/api/v1', router)
 app.use(notFoundHandler)
 app.use(errorHandler)
-
-//////////////////////////////////////////////////////
 
 export default app
