@@ -1,6 +1,7 @@
 import { dispatchMessageEmails } from '../services/conversation.service.js'
-import logger from '../services/logger.js'
+
 import { sendEmail } from '../services/email.service.js'
+import logger from '../services/logger.js'
 import { createWorker } from './sync.worker.js'
 
 const emailWorker = createWorker(

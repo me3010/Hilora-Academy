@@ -50,14 +50,14 @@ This revision was made against the uploaded `HM-Academy-Backend.rar` project. Ex
 
 ## Checks completed in this environment
 
-| Check | Result |
-|---|---|
-| RAR extraction | Successful; 113 files extracted from the archive. |
-| Relative import resolution | 0 missing relative imports. |
-| JavaScript syntax | `node --check` passed for all JavaScript files. |
-| Domain unit tests | 12 passed, 0 failed (`npm test`). |
-| OpenAPI YAML parsing | Passed with PyYAML; 52 paths / 60 operations; no unresolved internal component references or duplicate operation IDs. |
-| package.json vs package-lock dependencies | Root dependency metadata matches. |
+| Check                                     | Result                                                                                                                |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| RAR extraction                            | Successful; 113 files extracted from the archive.                                                                     |
+| Relative import resolution                | 0 missing relative imports.                                                                                           |
+| JavaScript syntax                         | `node --check` passed for all JavaScript files.                                                                       |
+| Domain unit tests                         | 12 passed, 0 failed (`npm test`).                                                                                     |
+| OpenAPI YAML parsing                      | Passed with PyYAML; 52 paths / 60 operations; no unresolved internal component references or duplicate operation IDs. |
+| package.json vs package-lock dependencies | Root dependency metadata matches.                                                                                     |
 
 ## Not verified / production blockers
 

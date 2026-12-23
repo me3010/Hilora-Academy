@@ -7,9 +7,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "lint": "biome lint ./src ./server.js ./api",
-    "format": "biome format --write ./src ./server.js ./api",
-    "check": "biome check ./src ./server.js ./api",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "check:write": "biome check --write .",
     "k6-test": "k6 run load-test.js"
   },
   "dependencies": {

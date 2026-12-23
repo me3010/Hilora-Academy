@@ -71,31 +71,31 @@ The server connects to MongoDB and Redis, initializes Mongoose indexes, starts B
 
 ## Environment variables
 
-| Variable | Required | Purpose |
-|---|---:|---|
-| `NODE_ENV` | Yes | `development`, `test` or `production`. |
-| `PORT`, `HOST` | No | HTTP bind address; defaults to `5000` and `0.0.0.0`. |
-| `MONGODB_URI` | Production | MongoDB connection string. Use a replica-set-capable deployment for transactions. |
-| `REDIS_URL` | Production | Redis URL (`redis://` or `rediss://`). Used by sessions, rate limits and BullMQ. |
-| `JWT_ACCESS_SECRET` | Yes | Access-token signing secret. |
-| `JWT_SECRET_REFRESH` | Yes | Separate refresh-token/session secret. |
-| `JWT_ACCESS_EXP`, `JWT_REFRESH_EXP_DAYS` | No | Access and refresh lifetimes. |
-| `DEV_ALLOWED_ORIGINS` | No | Comma-separated development origins. |
-| `PROD_ALLOWED_ORIGINS` | Production | Comma-separated trusted HTTPS origins. |
-| `BREVO_API_KEY` | Production | Brevo API key for email delivery. |
-| `BREVO_SENDER_NAME`, `BREVO_SENDER_EMAIL` | Production | Verified Brevo sender identity. |
-| `OTP_TTL` | No | OTP lifetime in seconds. |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | For uploads | Cloudinary upload credentials. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For Google login | Google OAuth client credentials. |
-| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | For classrooms | LiveKit server connection and token signing. |
-| `LIVEKIT_WEBHOOK_SECRET` | For webhooks | LiveKit webhook signing secret. If omitted, the API secret is used as the configured fallback. |
-| `AI_SERVICE_URL` | For AI | OpenAI-compatible API base URL, e.g. `https://api.openai.com/v1` or Groq's compatible base URL. |
-| `AI_SERVICE_API_KEY` or `GROQ_API_KEY` | For raw media AI | Provider API key. Use the key matching `AI_SERVICE_URL`. |
-| `AI_STT_MODEL` | No | Audio transcription model; defaults to `whisper-1` (or Groq default when using `GROQ_API_KEY`). |
-| `AI_VISION_MODEL` | No | Vision-capable chat completion model; defaults to `gpt-4o-mini`. |
-| `SUBSCRIPTION_DEFAULT_DAYS` | No | Default admin renewal period. |
-| `SUBSCRIPTION_SESSION_CREDITS_PER_CYCLE` | No | Default credits granted by admin renewal. |
-| `MONTHLY_ABSENCE_LIMIT` | No | Monthly absence allowance before balance deduction. |
+| Variable                                                               |         Required | Purpose                                                                                         |
+| ---------------------------------------------------------------------- | ---------------: | ----------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                                                             |              Yes | `development`, `test` or `production`.                                                          |
+| `PORT`, `HOST`                                                         |               No | HTTP bind address; defaults to `5000` and `0.0.0.0`.                                            |
+| `MONGODB_URI`                                                          |       Production | MongoDB connection string. Use a replica-set-capable deployment for transactions.               |
+| `REDIS_URL`                                                            |       Production | Redis URL (`redis://` or `rediss://`). Used by sessions, rate limits and BullMQ.                |
+| `JWT_ACCESS_SECRET`                                                    |              Yes | Access-token signing secret.                                                                    |
+| `JWT_SECRET_REFRESH`                                                   |              Yes | Separate refresh-token/session secret.                                                          |
+| `JWT_ACCESS_EXP`, `JWT_REFRESH_EXP_DAYS`                               |               No | Access and refresh lifetimes.                                                                   |
+| `DEV_ALLOWED_ORIGINS`                                                  |               No | Comma-separated development origins.                                                            |
+| `PROD_ALLOWED_ORIGINS`                                                 |       Production | Comma-separated trusted HTTPS origins.                                                          |
+| `BREVO_API_KEY`                                                        |       Production | Brevo API key for email delivery.                                                               |
+| `BREVO_SENDER_NAME`, `BREVO_SENDER_EMAIL`                              |       Production | Verified Brevo sender identity.                                                                 |
+| `OTP_TTL`                                                              |               No | OTP lifetime in seconds.                                                                        |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` |      For uploads | Cloudinary upload credentials.                                                                  |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                             | For Google login | Google OAuth client credentials.                                                                |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                 |   For classrooms | LiveKit server connection and token signing.                                                    |
+| `LIVEKIT_WEBHOOK_SECRET`                                               |     For webhooks | LiveKit webhook signing secret. If omitted, the API secret is used as the configured fallback.  |
+| `AI_SERVICE_URL`                                                       |           For AI | OpenAI-compatible API base URL, e.g. `https://api.openai.com/v1` or Groq's compatible base URL. |
+| `AI_SERVICE_API_KEY` or `GROQ_API_KEY`                                 | For raw media AI | Provider API key. Use the key matching `AI_SERVICE_URL`.                                        |
+| `AI_STT_MODEL`                                                         |               No | Audio transcription model; defaults to `whisper-1` (or Groq default when using `GROQ_API_KEY`). |
+| `AI_VISION_MODEL`                                                      |               No | Vision-capable chat completion model; defaults to `gpt-4o-mini`.                                |
+| `SUBSCRIPTION_DEFAULT_DAYS`                                            |               No | Default admin renewal period.                                                                   |
+| `SUBSCRIPTION_SESSION_CREDITS_PER_CYCLE`                               |               No | Default credits granted by admin renewal.                                                       |
+| `MONTHLY_ABSENCE_LIMIT`                                                |               No | Monthly absence allowance before balance deduction.                                             |
 
 See `.env.example` for the complete variable list and placeholder values.
 
@@ -112,16 +112,16 @@ The OpenAPI document follows the mounted Express route table. It documents the p
 
 ## Main route groups
 
-| Prefix | Purpose |
-|---|---|
-| `/auth` | Registration, OTP, login, Google login, refresh and session management. |
-| `/users` | Current profile, children, user management, approvals and unbanning. |
-| `/chats` | Conversations, messages, read receipts and moderation administration. |
-| `/academicEngagement` | Courses, materials, evaluations and favorites. |
-| `/scheduleAttendance` | Groups, class sessions, joining/leaving and attendance. |
-| `/livekit` | Room provisioning, participant tokens and signed provider webhooks. |
-| `/ai` | Session AI monitoring configuration and submitted media analysis. |
-| `/subscriptions` | Balance, admin renewals, credit ledger adjustments and session extension. |
+| Prefix                | Purpose                                                                   |
+| --------------------- | ------------------------------------------------------------------------- |
+| `/auth`               | Registration, OTP, login, Google login, refresh and session management.   |
+| `/users`              | Current profile, children, user management, approvals and unbanning.      |
+| `/chats`              | Conversations, messages, read receipts and moderation administration.     |
+| `/academicEngagement` | Courses, materials, evaluations and favorites.                            |
+| `/scheduleAttendance` | Groups, class sessions, joining/leaving and attendance.                   |
+| `/livekit`            | Room provisioning, participant tokens and signed provider webhooks.       |
+| `/ai`                 | Session AI monitoring configuration and submitted media analysis.         |
+| `/subscriptions`      | Balance, admin renewals, credit ledger adjustments and session extension. |
 
 ## Authentication and account approval
 

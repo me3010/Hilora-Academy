@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
-import jwt from 'jsonwebtoken'
 import axios from 'axios'
+import jwt from 'jsonwebtoken'
+
 import { HTTP_STATUS } from '../config/constants.js'
 import environment from '../config/environment.js'
 import { AppError } from './appError.js'

@@ -1,9 +1,12 @@
 import crypto from 'node:crypto'
-import mongoose from 'mongoose'
 import jwt from 'jsonwebtoken'
+
+import mongoose from 'mongoose'
 import { HTTP_STATUS } from '../config/constants.js'
 import environment from '../config/environment.js'
 import { Attendance, ClassSession, User } from '../models/index.js'
+
+import { sessionMonitorQueue } from '../queues/files.queue.js'
 import { AppError } from './appError.js'
 import {
   evaluateAttendanceState,
@@ -11,12 +14,11 @@ import {
 } from './attendanceRules.js'
 import logger from './logger.js'
 import { syncClassRecordingToParticipants } from './video.service.js'
-import { sessionMonitorQueue } from '../queues/files.queue.js'
 
 export {
   buildLiveKitRoomName,
-  provisionLiveKitRoomForSession,
   createLiveKitParticipantToken,
+  provisionLiveKitRoomForSession,
   removeLiveKitParticipant,
   startSessionRecordingEgress,
   stopSessionRecordingEgress,

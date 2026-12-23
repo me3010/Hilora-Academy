@@ -64,7 +64,7 @@ components:
   schemas:
     ObjectId:
       type: string
-      pattern: '^[0-9a-fA-F]{24}$'
+      pattern: "^[0-9a-fA-F]{24}$"
       example: 675f1a2b3c4d5e6f7a8b9c0d
 
     PaginationMeta:
@@ -86,7 +86,7 @@ components:
       type: object
       properties:
         pagination:
-          $ref: '#/components/schemas/PaginationMeta'
+          $ref: "#/components/schemas/PaginationMeta"
         alreadyExists:
           type: boolean
           example: false
@@ -104,7 +104,7 @@ components:
         data:
           nullable: true
         meta:
-          $ref: '#/components/schemas/ResponseMeta'
+          $ref: "#/components/schemas/ResponseMeta"
 
     ErrorResponse:
       type: object
@@ -136,11 +136,11 @@ components:
         startTime:
           type: string
           pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
-          example: '16:00'
+          example: "16:00"
         endTime:
           type: string
           pattern: '^([01]\d|2[0-3]):([0-5]\d)$'
-          example: '18:00'
+          example: "18:00"
 
     UserSubscription:
       type: object
@@ -171,14 +171,15 @@ components:
           format: date-time
           nullable: true
         activatedBy:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
 
     User:
       type: object
-      required: [_id, fullName, email, role, status, isVerified, country, timezone]
+      required:
+        [_id, fullName, email, role, status, isVerified, country, timezone]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         fullName:
           type: string
           example: Mona Ahmed
@@ -189,7 +190,7 @@ components:
         phone:
           type: string
           nullable: true
-          example: '+201000000000'
+          example: "+201000000000"
         avatar:
           type: string
           format: uri
@@ -216,9 +217,9 @@ components:
             gradeLevel:
               type: string
             guardianId:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             subscription:
-              $ref: '#/components/schemas/UserSubscription'
+              $ref: "#/components/schemas/UserSubscription"
         teacherInfo:
           type: object
           properties:
@@ -243,16 +244,16 @@ components:
             availabilitySlots:
               type: array
               items:
-                $ref: '#/components/schemas/AvailabilitySlot'
+                $ref: "#/components/schemas/AvailabilitySlot"
         guardianInfo:
           type: object
           properties:
             childrenIds:
               type: array
               items:
-                $ref: '#/components/schemas/ObjectId'
+                $ref: "#/components/schemas/ObjectId"
             adminConversationId:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             contactPreferences:
               type: object
               properties:
@@ -270,7 +271,7 @@ components:
           format: date-time
           nullable: true
         bannedBy:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         createdAt:
           type: string
           format: date-time
@@ -312,10 +313,11 @@ components:
 
     ClassSession:
       type: object
-      required: [_id, classCode, classType, courseId, teacherId, startAt, endAt, status]
+      required:
+        [_id, classCode, classType, courseId, teacherId, startAt, endAt, status]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         classCode:
           type: string
           example: CLS-A1B2C3
@@ -323,19 +325,19 @@ components:
           type: string
           enum: [private, group]
         courseId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         groupId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
           nullable: true
         conversationId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
           nullable: true
         teacherId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         studentIds:
           type: array
           items:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
         startAt:
           type: string
           format: date-time
@@ -376,7 +378,7 @@ components:
           type: string
           nullable: true
         recordingStorage:
-          $ref: '#/components/schemas/RecordingStorage'
+          $ref: "#/components/schemas/RecordingStorage"
         recordingUrl:
           type: string
           nullable: true
@@ -389,7 +391,7 @@ components:
         isMakeup:
           type: boolean
         originalClassId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
           nullable: true
         lessonTopic:
           type: string
@@ -420,7 +422,7 @@ components:
       required: [_id, name, code, groupType, courseId, teacherId, status]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         name:
           type: string
         code:
@@ -429,17 +431,17 @@ components:
           type: string
           enum: [private, group]
         courseId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         gradeLevel:
           type: string
         teacherId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         studentIds:
           type: array
           items:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
         conversationId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
           nullable: true
         daysPerWeek:
           type: integer
@@ -449,16 +451,25 @@ components:
 
     Attendance:
       type: object
-      required: [_id, classId, studentId, teacherId, attendanceSource, status, uiColorCode]
+      required:
+        [
+          _id,
+          classId,
+          studentId,
+          teacherId,
+          attendanceSource,
+          status,
+          uiColorCode,
+        ]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         classId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         studentId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         teacherId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         attendanceSource:
           type: string
           enum: [system_auto, zoom_report, manual_teacher, manual_admin]
@@ -503,14 +514,23 @@ components:
 
     SubscriptionLedger:
       type: object
-      required: [_id, studentId, idempotencyKey, entryType, creditsDelta, balanceBefore, balanceAfter]
+      required:
+        [
+          _id,
+          studentId,
+          idempotencyKey,
+          entryType,
+          creditsDelta,
+          balanceBefore,
+          balanceAfter,
+        ]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         studentId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         classSessionId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
           nullable: true
         idempotencyKey:
           type: string
@@ -526,7 +546,7 @@ components:
         reason:
           type: string
         actorId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         createdAt:
           type: string
           format: date-time
@@ -536,7 +556,7 @@ components:
       required: [_id, title, type, categories, isActive]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         title:
           type: string
         type:
@@ -552,12 +572,13 @@ components:
 
     Material:
       type: object
-      required: [_id, courseId, category, gradeLevel, title, kind, urls, isActive]
+      required:
+        [_id, courseId, category, gradeLevel, title, kind, urls, isActive]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         courseId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         category:
           type: string
         gradeLevel:
@@ -579,16 +600,16 @@ components:
       required: [_id, evaluationType, reviewerId, targetUserId, isVisible]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         evaluationType:
           type: string
           enum: [teacher_rating, student_evaluation]
         reviewerId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         targetUserId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         classSessionId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
           nullable: true
         rating:
           type: number
@@ -608,11 +629,11 @@ components:
       required: [_id, userId, targetUserId, favoriteType, hasNote]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         userId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         targetUserId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         favoriteType:
           type: string
           enum: [favorite_teacher, favorite_student]
@@ -627,10 +648,11 @@ components:
       required: [_id, type, title, participants, isArchived]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         type:
           type: string
-          enum: [private_session, group_session, admin_supervisor, admin_teachers]
+          enum:
+            [private_session, group_session, admin_supervisor, admin_teachers]
         title:
           type: string
         participants:
@@ -639,7 +661,7 @@ components:
             type: object
             properties:
               userId:
-                $ref: '#/components/schemas/ObjectId'
+                $ref: "#/components/schemas/ObjectId"
               role:
                 type: string
                 enum: [admin_owner, supervisor, teacher, student, parent]
@@ -652,7 +674,7 @@ components:
             text:
               type: string
             senderId:
-              $ref: '#/components/schemas/ObjectId'
+              $ref: "#/components/schemas/ObjectId"
             sentAt:
               type: string
               format: date-time
@@ -665,11 +687,11 @@ components:
       required: [_id, conversationId, senderId, messageType, moderationStatus]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         conversationId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         senderId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         messageType:
           type: string
           enum: [text, image, audio, video, system]
@@ -729,17 +751,26 @@ components:
 
     ModerationIncident:
       type: object
-      required: [_id, userId, source, matchedRule, actionTaken, removedFromConversations, reviewedByAdmin]
+      required:
+        [
+          _id,
+          userId,
+          source,
+          matchedRule,
+          actionTaken,
+          removedFromConversations,
+          reviewedByAdmin,
+        ]
       properties:
         _id:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         userId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
         conversationId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
           nullable: true
         messageId:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
           nullable: true
         source:
           type: string
@@ -756,7 +787,7 @@ components:
         reviewedByAdmin:
           type: boolean
         reviewedBy:
-          $ref: '#/components/schemas/ObjectId'
+          $ref: "#/components/schemas/ObjectId"
           nullable: true
         reviewedAt:
           type: string
@@ -801,7 +832,7 @@ paths:
         **يرجع (200):** حالة التشغيل الحالية مع طابع زمني ISO.
       security: []
       responses:
-        '200':
+        "200":
           description: الخدمة تعمل بشكل طبيعي
           content:
             application/json:
@@ -838,7 +869,7 @@ paths:
                   type: string
                   format: password
       responses:
-        '200':
+        "200":
           description: تم تسجيل الدخول بنجاح
           headers:
             Set-Cookie:
@@ -848,7 +879,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: object
@@ -856,7 +887,7 @@ paths:
                           accessToken:
                             type: string
                           _id:
-                            $ref: '#/components/schemas/ObjectId'
+                            $ref: "#/components/schemas/ObjectId"
                           fullName:
                             type: string
                           email:
@@ -867,18 +898,18 @@ paths:
                             type: string
                           isVerified:
                             type: boolean
-        '401':
+        "401":
           description: بيانات الدخول غير صحيحة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
           description: الحساب محظور أو موقوف أو بانتظار الموافقة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
 
   /auth/googlelogin:
     post:
@@ -907,24 +938,24 @@ paths:
                 googleId:
                   type: string
       responses:
-        '200':
+        "200":
           description: تم التحقق من Google بنجاح
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '401':
+                $ref: "#/components/schemas/ApiResponse"
+        "401":
           description: توكن Google غير صالح
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
           description: البريد مرتبط بحساب Google آخر
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
 
   /auth/register/send-otp:
     post:
@@ -951,18 +982,18 @@ paths:
                   type: string
                   format: password
       responses:
-        '200':
+        "200":
           description: تم إرسال OTP
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '409':
+                $ref: "#/components/schemas/ApiResponse"
+        "409":
           description: المستخدم موجود بالفعل
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
 
   /auth/register/verify-otp:
     post:
@@ -986,18 +1017,18 @@ paths:
                 otp:
                   type: string
       responses:
-        '201':
+        "201":
           description: تم إنشاء الحساب بانتظار الموافقة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '400':
+                $ref: "#/components/schemas/ApiResponse"
+        "400":
           description: OTP غير صالح أو منتهي
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
 
   /auth/forgotpassword/send-otp:
     post:
@@ -1019,12 +1050,12 @@ paths:
                   type: string
                   format: email
       responses:
-        '200':
+        "200":
           description: تم إرسال طلب الاستعادة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /auth/forgotpassword/verify-otp:
     post:
@@ -1051,12 +1082,12 @@ paths:
                   type: string
                   format: password
       responses:
-        '200':
+        "200":
           description: تم تغيير كلمة المرور بنجاح
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /auth/logout:
     post:
@@ -1069,12 +1100,12 @@ paths:
         - bearerAuth: []
         - refreshCookieAuth: []
       responses:
-        '200':
+        "200":
           description: تم تسجيل الخروج
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /auth/logout-all:
     post:
@@ -1084,12 +1115,12 @@ paths:
         **يأخذ:** Bearer token.
         **يرجع (200):** تأكيد إبطال كل جلسات المستخدم.
       responses:
-        '200':
+        "200":
           description: تم تسجيل الخروج من كل الأجهزة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /auth/refresh:
     post:
@@ -1101,25 +1132,25 @@ paths:
       security:
         - refreshCookieAuth: []
       responses:
-        '200':
+        "200":
           description: تم تجديد التوكن
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: object
                         properties:
                           accessToken:
                             type: string
-        '401':
+        "401":
           description: Refresh token مفقود أو منتهي
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
 
   /auth/sessions:
     get:
@@ -1129,18 +1160,18 @@ paths:
         **يأخذ:** Bearer token.
         **يرجع (200):** قائمة `AuthSession[]` في `data`.
       responses:
-        '200':
+        "200":
           description: قائمة الجلسات النشطة
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/AuthSession'
+                          $ref: "#/components/schemas/AuthSession"
 
   /auth/sessions/{sessionId}:
     delete:
@@ -1156,12 +1187,12 @@ paths:
           schema:
             type: string
       responses:
-        '200':
+        "200":
           description: تم إبطال الجلسة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /users/me:
     get:
@@ -1171,16 +1202,16 @@ paths:
         **يأخذ:** Bearer token.
         **يرجع (200):** كائن `User` الكامل في `data`.
       responses:
-        '200':
+        "200":
           description: بيانات المستخدم الحالي
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/User'
+                        $ref: "#/components/schemas/User"
     patch:
       tags: [Users]
       summary: تحديث الملف الشخصي للمستخدم الحالي
@@ -1192,18 +1223,18 @@ paths:
         content:
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/UserFormMultipart'
+              $ref: "#/components/schemas/UserFormMultipart"
       responses:
-        '200':
+        "200":
           description: تم تحديث الملف الشخصي
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/User'
+                        $ref: "#/components/schemas/User"
 
   /users/my-children:
     get:
@@ -1213,18 +1244,18 @@ paths:
         **يأخذ:** Bearer token (دور `parent`).
         **يرجع (200):** مصفوفة الطلاب المرتبطين في `data`.
       responses:
-        '200':
+        "200":
           description: قائمة الأبناء
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/User'
+                          $ref: "#/components/schemas/User"
 
   /users:
     get:
@@ -1259,20 +1290,20 @@ paths:
         - name: lastId
           in: query
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: قائمة المستخدمين
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/User'
+                          $ref: "#/components/schemas/User"
 
   /users/add:
     post:
@@ -1286,18 +1317,18 @@ paths:
         content:
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/UserFormMultipart'
+              $ref: "#/components/schemas/UserFormMultipart"
       responses:
-        '201':
+        "201":
           description: تم إنشاء المستخدم
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/User'
+                        $ref: "#/components/schemas/User"
 
   /users/{id}:
     get:
@@ -1311,18 +1342,18 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: بيانات المستخدم
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/User'
+                        $ref: "#/components/schemas/User"
     patch:
       tags: [Users]
       summary: تعديل مستخدم بواسطة الأدمن
@@ -1334,24 +1365,24 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         required: true
         content:
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/UserFormMultipart'
+              $ref: "#/components/schemas/UserFormMultipart"
       responses:
-        '200':
+        "200":
           description: تم تحديث المستخدم
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/User'
+                        $ref: "#/components/schemas/User"
 
   /users/{id}/approve:
     post:
@@ -1365,18 +1396,18 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم اعتماد الحساب
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/User'
+                        $ref: "#/components/schemas/User"
 
   /users/{id}/unban:
     post:
@@ -1390,7 +1421,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         content:
           application/json:
@@ -1400,16 +1431,16 @@ paths:
                 reason:
                   type: string
       responses:
-        '200':
+        "200":
           description: تم رفع الحظر
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/User'
+                        $ref: "#/components/schemas/User"
 
   /chats/conversations:
     get:
@@ -1419,18 +1450,18 @@ paths:
         **يأخذ:** Query (`type`, `search`, `limit`, `lastId`).
         **يرجع (200):** `data: Conversation[]` و`meta.pagination`.
       responses:
-        '200':
+        "200":
           description: قائمة المحادثات
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Conversation'
+                          $ref: "#/components/schemas/Conversation"
 
   /chats/conversations/system/sync:
     post:
@@ -1440,12 +1471,12 @@ paths:
         **يأخذ:** صلاحية `admin`.
         **يرجع (200):** `adminSupervisorGroup` و`adminTeachersGroup`.
       responses:
-        '200':
+        "200":
           description: تمت المزامنة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /chats/conversations/{id}/participants:
     post:
@@ -1459,7 +1490,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         required: true
         content:
@@ -1469,17 +1500,17 @@ paths:
               required: [userId]
               properties:
                 userId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 role:
                   type: string
                   enum: [admin_owner, supervisor, teacher, student, parent]
       responses:
-        '200':
+        "200":
           description: تم تحديث المشاركين
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /chats/conversations/{id}/messages:
     get:
@@ -1493,20 +1524,20 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: قائمة الرسائل
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Message'
+                          $ref: "#/components/schemas/Message"
     post:
       tags: [Chats & Moderation]
       summary: إرسال أو تعديل رسالة في محادثة
@@ -1518,7 +1549,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         required: true
         content:
@@ -1527,7 +1558,7 @@ paths:
               type: object
               properties:
                 messageId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 body:
                   type: string
                   maxLength: 4000
@@ -1543,32 +1574,32 @@ paths:
                 voiceDurationSec:
                   type: number
       responses:
-        '200':
+        "200":
           description: تم تعديل الرسالة
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/Message'
-        '201':
+                        $ref: "#/components/schemas/Message"
+        "201":
           description: تم إرسال الرسالة
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/Message'
-        '403':
+                        $ref: "#/components/schemas/Message"
+        "403":
           description: الرسالة مخالفة لسياسة التواصل الخارجي وتم تصعيدها للإشراف
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
 
   /chats/conversations/{id}/seen:
     post:
@@ -1582,7 +1613,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         content:
           application/json:
@@ -1592,14 +1623,14 @@ paths:
                 messageIds:
                   type: array
                   items:
-                    $ref: '#/components/schemas/ObjectId'
+                    $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم تحديث حالة القراءة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /chats/conversations/{id}/messages/{messageId}:
     delete:
@@ -1613,12 +1644,12 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
         - name: messageId
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         content:
           application/json:
@@ -1630,12 +1661,12 @@ paths:
                   enum: [for_me, for_everyone]
                   default: for_me
       responses:
-        '200':
+        "200":
           description: تم حذف الرسالة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /chats/moderation/incidents:
     get:
@@ -1645,18 +1676,18 @@ paths:
         **يأخذ:** Query (`userId`, `source`, `actionTaken`, `reviewedByAdmin`, `limit`, `lastId`).
         **يرجع (200):** `data: ModerationIncident[]` و`meta.pagination`.
       responses:
-        '200':
+        "200":
           description: قائمة المخالفات
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/ModerationIncident'
+                          $ref: "#/components/schemas/ModerationIncident"
 
   /chats/moderation/incidents/{id}/review:
     patch:
@@ -1670,7 +1701,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         required: true
         content:
@@ -1682,16 +1713,16 @@ paths:
                 reviewedByAdmin:
                   type: boolean
       responses:
-        '200':
+        "200":
           description: تم تحديث حالة المراجعة
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/ModerationIncident'
+                        $ref: "#/components/schemas/ModerationIncident"
 
   /chats/moderation/unban/{userId}:
     post:
@@ -1705,14 +1736,14 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم رفع الحظر
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /academicEngagement/courses:
     get:
@@ -1722,18 +1753,18 @@ paths:
         **يأخذ:** Query (`type`, `isActive`, `search`, `limit`, `lastId`).
         **يرجع (200):** `data: Course[]` و`meta.pagination`.
       responses:
-        '200':
+        "200":
           description: قائمة الكورسات
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Course'
+                          $ref: "#/components/schemas/Course"
     post:
       tags: [Academic Engagement]
       summary: إنشاء كورس جديد
@@ -1762,16 +1793,16 @@ paths:
                   type: boolean
                   default: true
       responses:
-        '201':
+        "201":
           description: تم إنشاء الكورس
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/Course'
+                        $ref: "#/components/schemas/Course"
 
   /academicEngagement/courses/{id}:
     patch:
@@ -1785,7 +1816,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         required: true
         content:
@@ -1806,16 +1837,16 @@ paths:
                 isActive:
                   type: boolean
       responses:
-        '200':
+        "200":
           description: تم تحديث الكورس
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/Course'
+                        $ref: "#/components/schemas/Course"
 
   /academicEngagement/materials:
     get:
@@ -1825,18 +1856,18 @@ paths:
         **يأخذ:** Query (`courseId`, `category`, `gradeLevel`, `kind`, `isActive`, `search`, `limit`, `lastId`).
         **يرجع (200):** `data: Material[]` و`meta.pagination`.
       responses:
-        '200':
+        "200":
           description: قائمة المواد
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Material'
+                          $ref: "#/components/schemas/Material"
     post:
       tags: [Academic Engagement]
       summary: إضافة مادة تعليمية
@@ -1852,7 +1883,7 @@ paths:
               required: [courseId, category, gradeLevel, title, kind]
               properties:
                 courseId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 category:
                   type: string
                 gradeLevel:
@@ -1877,16 +1908,16 @@ paths:
                 isActive:
                   type: boolean
       responses:
-        '201':
+        "201":
           description: تم إنشاء المادة
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/Material'
+                        $ref: "#/components/schemas/Material"
 
   /academicEngagement/materials/{id}:
     patch:
@@ -1900,7 +1931,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         required: true
         content:
@@ -1924,16 +1955,16 @@ paths:
                 isActive:
                   type: boolean
       responses:
-        '200':
+        "200":
           description: تم تحديث المادة
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/Material'
+                        $ref: "#/components/schemas/Material"
 
   /academicEngagement/evaluations:
     get:
@@ -1943,18 +1974,18 @@ paths:
         **يأخذ:** Query (`evaluationType`, `targetUserId`, `reviewerId`, `classSessionId`, `isVisible`, `limit`, `lastId`).
         **يرجع (200):** `data: Evaluation[]` و`meta.pagination`.
       responses:
-        '200':
+        "200":
           description: قائمة التقييمات
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Evaluation'
+                          $ref: "#/components/schemas/Evaluation"
     post:
       tags: [Academic Engagement]
       summary: إنشاء أو تحديث تقييم
@@ -1973,9 +2004,9 @@ paths:
                   type: string
                   enum: [teacher_rating, student_evaluation]
                 targetUserId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 classSessionId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                   nullable: true
                 rating:
                   type: number
@@ -1989,26 +2020,26 @@ paths:
                 isVisible:
                   type: boolean
       responses:
-        '200':
+        "200":
           description: تم تحديث التقييم
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/Evaluation'
-        '201':
+                        $ref: "#/components/schemas/Evaluation"
+        "201":
           description: تم إضافة التقييم
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
-                        $ref: '#/components/schemas/Evaluation'
+                        $ref: "#/components/schemas/Evaluation"
 
   /academicEngagement/favorites:
     get:
@@ -2018,18 +2049,18 @@ paths:
         **يأخذ:** Query (`favoriteType`, `targetUserId`, `limit`, `lastId`).
         **يرجع (200):** `data: Favorite[]` و`meta.pagination`.
       responses:
-        '200':
+        "200":
           description: قائمة المفضلة
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Favorite'
+                          $ref: "#/components/schemas/Favorite"
 
   /academicEngagement/favorites/toggle:
     post:
@@ -2047,19 +2078,19 @@ paths:
               required: [targetUserId, favoriteType]
               properties:
                 targetUserId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 favoriteType:
                   type: string
                   enum: [favorite_teacher, favorite_student]
                 note:
                   type: string
       responses:
-        '200':
+        "200":
           description: تم تبديل حالة المفضلة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /scheduleAttendance/groups:
     get:
@@ -2069,18 +2100,18 @@ paths:
         **يأخذ:** Query (`courseId`, `teacherId`, `groupType`, `status`, `limit`, `lastId`).
         **يرجع (200):** `data: Group[]` و`meta.pagination`.
       responses:
-        '200':
+        "200":
           description: قائمة المجموعات
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/Group'
+                          $ref: "#/components/schemas/Group"
     post:
       tags: [Schedule & Attendance]
       summary: إنشاء أو تحديث مجموعة ومزامنة محادثتها
@@ -2101,41 +2132,41 @@ paths:
                   type: string
                   enum: [private, group]
                 courseId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 gradeLevel:
                   type: string
                 teacherId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 studentIds:
                   type: array
                   items:
-                    $ref: '#/components/schemas/ObjectId'
+                    $ref: "#/components/schemas/ObjectId"
                 addStudentIds:
                   type: array
                   items:
-                    $ref: '#/components/schemas/ObjectId'
+                    $ref: "#/components/schemas/ObjectId"
                 removeStudentIds:
                   type: array
                   items:
-                    $ref: '#/components/schemas/ObjectId'
+                    $ref: "#/components/schemas/ObjectId"
                 daysPerWeek:
                   type: integer
                 status:
                   type: string
                   enum: [active, archived]
       responses:
-        '200':
+        "200":
           description: تم تحديث المجموعة ومزامنتها
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '201':
+                $ref: "#/components/schemas/ApiResponse"
+        "201":
           description: تم إنشاء المجموعة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /scheduleAttendance/sessions:
     get:
@@ -2145,18 +2176,18 @@ paths:
         **يأخذ:** Query (`courseId`, `groupId`, `teacherId`, `classType`, `status`, `limit`, `lastId`).
         **يرجع (200):** `data: ClassSession[]` و`meta.pagination`.
       responses:
-        '200':
+        "200":
           description: قائمة الحصص
           content:
             application/json:
               schema:
                 allOf:
-                  - $ref: '#/components/schemas/ApiResponse'
+                  - $ref: "#/components/schemas/ApiResponse"
                   - properties:
                       data:
                         type: array
                         items:
-                          $ref: '#/components/schemas/ClassSession'
+                          $ref: "#/components/schemas/ClassSession"
     post:
       tags: [Schedule & Attendance]
       summary: إنشاء أو تحديث حصة وجدولة التذكيرات والمراقبة
@@ -2177,16 +2208,16 @@ paths:
                   type: string
                   enum: [private, group]
                 courseId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 groupId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                   nullable: true
                 teacherId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 studentIds:
                   type: array
                   items:
-                    $ref: '#/components/schemas/ObjectId'
+                    $ref: "#/components/schemas/ObjectId"
                 startAt:
                   type: string
                   format: date-time
@@ -2203,24 +2234,24 @@ paths:
                 notes:
                   type: string
       responses:
-        '200':
+        "200":
           description: تم تحديث الحصة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '201':
+                $ref: "#/components/schemas/ApiResponse"
+        "201":
           description: تم إنشاء الحصة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '409':
+                $ref: "#/components/schemas/ApiResponse"
+        "409":
           description: تعارض في موعد المعلم
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
 
   /scheduleAttendance/sessions/{id}:
     delete:
@@ -2234,14 +2265,14 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم حذف الحصة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /scheduleAttendance/sessions/{id}/start:
     post:
@@ -2255,14 +2286,14 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم بدء الحصة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /scheduleAttendance/sessions/{id}/join:
     post:
@@ -2276,14 +2307,14 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم إصدار التوكن
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /scheduleAttendance/sessions/{id}/leave:
     post:
@@ -2297,14 +2328,14 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم إشعار المغادرة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /scheduleAttendance/attendance:
     post:
@@ -2322,9 +2353,9 @@ paths:
               required: [classId, studentId]
               properties:
                 classId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 studentId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 attendanceSource:
                   type: string
                   enum: [system_auto, zoom_report, manual_teacher, manual_admin]
@@ -2351,12 +2382,12 @@ paths:
                   type: string
                   nullable: true
       responses:
-        '200':
+        "200":
           description: تم حفظ سجل الحضور
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /scheduleAttendance/attendance/monitor/run:
     post:
@@ -2380,12 +2411,12 @@ paths:
                   maximum: 31
                   default: 2
       responses:
-        '200':
+        "200":
           description: تم تشغيل المراقب
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /livekit/webhook:
     post:
@@ -2414,18 +2445,18 @@ paths:
                 egressInfo:
                   type: object
       responses:
-        '200':
+        "200":
           description: تمت معالجة الحدث
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
-        '401':
+                $ref: "#/components/schemas/ApiResponse"
+        "401":
           description: توقيع Webhook غير صالح
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
 
   /livekit/rooms/{sessionId}/provision:
     post:
@@ -2439,14 +2470,14 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم تجهيز الغرفة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /livekit/sessions/{sessionId}/token:
     post:
@@ -2460,7 +2491,7 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       requestBody:
         content:
           application/json:
@@ -2473,12 +2504,12 @@ paths:
                   minimum: 60
                   maximum: 3600
       responses:
-        '200':
+        "200":
           description: تم إصدار التوكن
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /livekit/sessions/{sessionId}/recording/start:
     post:
@@ -2492,14 +2523,14 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم بدء التسجيل
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /livekit/sessions/{sessionId}/recording/stop:
     post:
@@ -2513,14 +2544,14 @@ paths:
           in: path
           required: true
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم طلب إيقاف التسجيل
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /ai/bind:
     post:
@@ -2538,7 +2569,7 @@ paths:
               required: [classId]
               properties:
                 classId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 audioStt:
                   type: boolean
                   default: true
@@ -2546,12 +2577,12 @@ paths:
                   type: boolean
                   default: true
       responses:
-        '200':
+        "200":
           description: تم تفعيل المراقبة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /ai/analyze:
     post:
@@ -2569,11 +2600,11 @@ paths:
               required: [classId, userId]
               properties:
                 classId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 userId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 conversationId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                   nullable: true
                 transcript:
                   type: string
@@ -2597,12 +2628,12 @@ paths:
                   type: boolean
                   default: true
       responses:
-        '200':
+        "200":
           description: تم التحليل
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /ai/stream/ingest:
     post:
@@ -2620,16 +2651,16 @@ paths:
               required: [classId, userId]
               properties:
                 classId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 userId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: تم إدراج المقطع في الطابور
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /subscriptions/balance:
     get:
@@ -2642,7 +2673,7 @@ paths:
         - name: studentId
           in: query
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
         - name: entryType
           in: query
           schema:
@@ -2655,14 +2686,14 @@ paths:
         - name: lastId
           in: query
           schema:
-            $ref: '#/components/schemas/ObjectId'
+            $ref: "#/components/schemas/ObjectId"
       responses:
-        '200':
+        "200":
           description: رصيد الاشتراك والسجل
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /subscriptions/renew:
     post:
@@ -2672,7 +2703,7 @@ paths:
         **يأخذ:** `Idempotency-Key` (اختياري) + `{ studentId, creditsToAdd, daysToAdd?, planCode?, autoRenew?, reason? }`.
         **يرجع (200):** نتيجة التجديد وحالة الاشتراك الجديدة.
       parameters:
-        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
       requestBody:
         required: true
         content:
@@ -2682,7 +2713,7 @@ paths:
               required: [studentId, creditsToAdd]
               properties:
                 studentId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 daysToAdd:
                   type: integer
                   minimum: 1
@@ -2702,12 +2733,12 @@ paths:
                 reason:
                   type: string
       responses:
-        '200':
+        "200":
           description: تم تجديد الاشتراك
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /subscriptions/credits/adjust:
     post:
@@ -2717,7 +2748,7 @@ paths:
         **يأخذ:** `Idempotency-Key` (اختياري) + `{ studentId, creditsDelta, classSessionId?, entryType?, reason? }`.
         **يرجع (200):** تفاصيل الرصيد والحركة الجديدة.
       parameters:
-        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
       requestBody:
         required: true
         content:
@@ -2727,9 +2758,9 @@ paths:
               required: [studentId, creditsDelta]
               properties:
                 studentId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 classSessionId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                   nullable: true
                 entryType:
                   type: string
@@ -2743,12 +2774,12 @@ paths:
                 reason:
                   type: string
       responses:
-        '200':
+        "200":
           description: تم تعديل الكريدت
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
 
   /subscriptions/sessions/renew:
     post:
@@ -2766,16 +2797,16 @@ paths:
               required: [classSessionId]
               properties:
                 classSessionId:
-                  $ref: '#/components/schemas/ObjectId'
+                  $ref: "#/components/schemas/ObjectId"
                 extendMinutes:
                   type: integer
                   minimum: -120
                   maximum: 240
                   default: 30
       responses:
-        '200':
+        "200":
           description: تم تحديث نافذة الحصة
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiResponse'
+                $ref: "#/components/schemas/ApiResponse"
